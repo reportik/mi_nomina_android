@@ -1,0 +1,132 @@
+<resources>
+    <string name="app_name">Mi Nomina</string>
+    <string name="default_notification_channel_id" translatable="false">mi_nomina_notification_channel</string>
+
+    //GENERAL
+    <string name="general_loading_lbl">Cargando&#8230;</string>
+    <string name="general_ok_lbl">OK</string>
+    <string name="general_cancel_lbl">Cancelar</string>
+    <string name="general_save_lbl">Guardar</string>
+    <string name="general_accept_lbl">Aceptar</string>
+    <string name="general_reject_lbl">Rechazar</string>
+    <string name="general_send_lbl">Enviar</string>
+    <string name="general_create_lbl">Crear</string>
+    <string name="general_update_lbl">Actualizar</string>
+    <string name="general_select_an_option">Seleccione una opción</string>
+
+    <string name="general_error_msg">No pudimos procesar la petición. Por favor intenta de nuevo.</string>
+    <string name="logout_msg">¿Está seguro que desea cerrar sesión? </string>
+
+    <string name="permissions_not_granted">La aplicación requiere estos permisos para funcionar correctamente</string>
+    <string name="error_invalid_api_key">Invalid apikey</string>
+    <string name="under_maintenance_lbl">En mantenimiento, por favor intente mas tarde</string>
+    <string name="error_timeout">Tiempo de respuesta excedido</string>
+    <string name="session_expired_msg">Su sesión ha caducado. Por favor ingrese de nuevo.</string>
+    <string name="app_needs_update_msg">Para poder seguir utilizando Mi Nómina necesita actualizar su aplicación.</string>
+    <string name="update_lbl">Actualizar</string>
+
+    ////LOGIN
+    <string name="welcome_back_msg">¡Bienvenid@!</string>
+    <string name="login_to_continue_mi_nomina_msg">Ingrese con tus credenciales de Mi Nomina para continuar</string>
+    <string name="login_to_continue_invtek_msg">Ingrese con tus credenciales de INVTEK para continuar</string>
+    <string name="show_pass_hint">Mostrar</string>
+    <string name="hide_pass_hint">Ocultar</string>
+    <string name="user_hint">Numero de empleado</string>
+    <string name="login_password_hint">Contraseña</string>
+    <string name="password_hint">Nueva contraseña</string>
+    <string name="login_button_lbl">Ingresar</string>
+    <string name="login_generate_password_lbl">Generar/Recuperar mi contraseña</string>
+    <string name="username_blank_error">Numero de empleado requerido</string>
+    <string name="current_password_blank_error">Contraseña actual requerida</string>
+    <string name="password_blank_error">Nueva contraseña requerida</string>
+    <string name="password_length_error">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="client_not_exists_error">Numero de empleado y/o contraseña invalidos</string>
+
+    //GENERATE PASSWORD
+    <string name="generate_pass_title">Crear contraseña</string>
+    <string name="generate_pass_to_continue_msg">Ingrese su contraseña anterior y elija una contraseña mayor a 8 caracteres.</string>
+    <string name="current_password_hint">Contraseña actual</string>
+    <string name="confirm_password_hint">Confirmar nueva contraseña</string>
+    <string name="password_not_match_error">La confirmación de la contraseña no coincide</string>
+    <string name="password_generated_successfully">Su contraseña ha sido actualizada correctamente</string>
+    <string name="generate_pass_btn">Crear contraseña</string>
+    <string name="generate_client_not_exists_error">Error al cambiar su contraseña. Verifique que su contraseña actual sea la correcta.</string>
+
+    //PAYROLL
+    <string name="payroll_title">Mis Nominas</string>
+    <string name="payroll_status_new_lbl">Nueva</string>
+    <string name="payroll_status_accepted_lbl">Aceptada</string>
+    <string name="payroll_status_rejected_lbl">Rechazada</string>
+    <string name="payroll_empty_lbl">------</string>
+    <string name="payroll_accept_btn">Acepto</string>
+    <string name="payroll_reject_btn">No estoy\nconforme</string>
+    <string name="payroll_download_btn">Descargar</string>
+    <string name="payroll_exit_msg">Por favor acepte o deje su inconformidad acerca de su nómina antes de salir</string>
+    <string name="payroll_status_changed_msg">Su nómina ha sido procesada correctamente</string>
+    <string name="payroll_observations_hint">Explique brevemente por qué no está conforme</string>
+    <string name="payroll_observations_help">Debe escribir minimo 40 caracteres</string>
+    <string name="payroll_observations_counter">%1$d/100</string>
+    <string name="payroll_not_available_msg">Para poder visualizar la nomina que esta solicitando primero debe revisar las nominas pendientes</string>
+    <string name="payroll_download_progress">%1$d% Descargado</string>
+    <string name="payroll_download_success">Nómina descargada correctamente</string>
+    <string name="payroll_folio_lbl">El folio asignado a su inconformidad es el número: %1$s</string>
+    <string name="payroll_empty_msg">Por el momento no existen nóminas disponibles para mostrar.</string>
+    <string name="pdf_load_failed_error">No pudimos cargar la nómina solicitada en este momento. Por favor revisa tu conexión a internet e intenta de nuevo.</string>
+
+    //NOTIFICATIONS
+    <string name="notifications_title">Notificaciones</string>
+    <string name="notifications_empty_msg">Por el momento no existen notificaciones para mostrar.</string>
+
+    //MENU
+    <string name="menu_logout_lbl">Cerrar Sesión</string>
+    <string name="menu_change_password_lbl">Cambiar Contraseña</string>
+    <string name="menu_notifications_lbl">Notificaciones</string>
+    <string name="logout_confirmation_msg">¿Esta seguro que desea cerrar sesión?</string>
+
+    //LEAVE OF ABSENCE
+    <string name="leave_of_absence_title">Permisos</string>
+    <string name="leave_of_absence_folio_row_hint">Folio:</string>
+    <string name="leave_of_absence_start_date_row_hint">Fecha de inicio:</string>
+    <string name="leave_of_absence_end_date_row_hint">Fecha de fin:</string>
+    <string name="leave_of_absence_type_row_hint">Tipo de permiso:</string>
+    <string name="leave_of_absence_description_row_hint">Motivo:</string>
+    <string name="leave_of_absence_status_row_hint">Estatus:</string>
+    <string name="general_list_empty">No se encontró información para mostrar.</string>
+    <string name="start_hint">Inicio</string>
+    <string name="end_hint">Término</string>
+    <string name="leave_type_hint">Tipo de permiso</string>
+    <string name="leave_reason_hint">Motivo</string>
+    <string name="start_date_hint">Fecha</string>
+    <string name="start_hour_hint">Hora</string>
+    <string name="end_date_hint">Fecha</string>
+    <string name="end_hour_hint">Hora</string>
+    <string name="leave_of_absence_type_hint">Tipo de permiso</string>
+    <string name="leave_of_absence_comments_hint">Escribe el motivo del permiso solicitado.</string>
+    <string name="delete_leave_confirmation_msg">¿Está seguro que desea eliminar el permiso?</string>
+    <string name="archive_leave_confirmation_msg">¿Está seguro que desea archivar el permiso?</string>
+    <string name="archive_success_msg">Permiso archivado exitosamente.</string>
+    <string name="delete_success_msg">Permiso eliminado exitosamente.</string>
+
+    //NEW LEAVE
+    <string name="new_leave_title">Solicitar permiso</string>
+    <string name="edit_leave_title">Editar permiso</string>
+    <string name="date_error">La fecha seleccionada debe ser despues de la actual.</string>
+    <string name="start_date_not_selected_error">Para seleccionar la fecha y hora de término primero debes seleccionar la fecha y hora de inicio.</string>
+    <string name="end_date_invalid_error">La fecha y hora de término debe ser posterior a la fecha y hora de inicio.</string>
+    <string name="select_leave_type_hint">Seleccione el tipo de permiso.</string>
+
+    <string name="start_date_blank_error">Debe llenar la fecha de inicio.</string>
+    <string name="start_hour_blank_error">Debe llenar la hora de inicio.</string>
+    <string name="end_date_blank_error">Debe llenar la fecha de término.</string>
+    <string name="end_hour_blank_error">Debe llenar la hora de término.</string>
+    <string name="leave_type_blank_error">Debe seleccionar el tipo de permiso.</string>
+    <string name="reason_blank_error">Debe llenar el motivo del permiso.</string>
+    <string name="leave_saved_success">Tu solicitud fue enviada, no se considera como autorizada. Esta será resuelta en horario hábil, en un plazo de 24 horas.</string>
+    <string name="leave_updated_success">Tu solicitud fue actualizada, no se considera como autorizada. Esta será resuelta en horario hábil, en un plazo de 24 horas.</string>
+    <string name="leave_saved_error">No se pudo guardar el permiso. Por favor intente más tarde.</string>
+    <string name="leave_updated_error">No se pudo actualizar el permiso. Por favor intente más tarde.</string>
+
+    //MAIN MENU
+    <string name="main_menu_payrolls">Mis nominas</string>
+    <string name="main_menu_leave_of_absence">Mis permisos</string>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:fitsSystemWindows="true"
+        android:elevation="0dp"
+        app:elevation="0dp"
+        android:theme="@style/Theme.MiNomina.AppBarOverlay"
+        android:orientation="vertical"
+        tools:ignore="MissingConstraints">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/main_color"
+            android:elevation="5dp"
+            app:theme="@style/ToolbarTheme"
+            app:elevation="5dp"
+            app:popupTheme="@style/Theme.MiNomina.PopupOverlay">
+            <TextView
+                android:id="@+id/textViewTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large"
+                android:textColor="@android:color/white"
+                android:textStyle="bold"
+                app:autoSizeTextType="uniform"
+                android:layout_marginEnd="20dp"
+                android:autoSizeMinTextSize="@dimen/title_min_text_size"
+                app:autoSizeMinTextSize="@dimen/title_min_text_size"
+                android:autoSizeMaxTextSize="@dimen/title_max_text_size"
+                app:autoSizeMaxTextSize="@dimen/title_max_text_size"/>
+        </androidx.appcompat.widget.Toolbar>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:fitsSystemWindows="false"
+            android:background="@android:color/white"
+            android:layout_marginTop="?attr/actionBarSize">
+
+            <FrameLayout
+                android:id="@+id/fragment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fitsSystemWindows="false"
+                />
+
+        </ScrollView>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

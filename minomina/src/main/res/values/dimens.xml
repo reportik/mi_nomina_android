@@ -1,0 +1,13 @@
+<resources>
+
+    <dimen name="title_max_text_size">20sp</dimen>
+    <dimen name="title_min_text_size">14sp</dimen>
+    <dimen name="button_max_text_size">16sp</dimen>
+
+    <dimen name="title_1_size">18sp</dimen>
+    <dimen name="title_2_size">15sp</dimen>
+    <dimen name="regular_size">13sp</dimen>
+    <dimen name="disclaimer_size">12sp</dimen>
+
+
+</resources>

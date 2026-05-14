@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">@color/main_color</color>
+    <color name="purple_500">@color/main_color</color>
+    <color name="purple_700">@color/main_color</color>
+    <color name="teal_200">@color/main_color_75</color>
+    <color name="teal_700">@color/main_color_45</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="main_color">#76BC21</color>
+    <color name="main_color_75">#BF76BC21</color>
+    <color name="main_color_45">#7376BC21</color>
+
+    <color name="main_font_color">@color/black</color>
+    <color name="secondary_font_color">#4D4D4D</color>
+
+    <color name="inactive">#777E84</color>
+
+    <color name="payroll_rejected_color">#F4B11C</color>
+</resources>
