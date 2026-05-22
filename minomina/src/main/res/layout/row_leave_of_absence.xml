@@ -32,14 +32,6 @@
           android:gravity="end">
 
         <ImageView
-            android:id="@+id/editBtn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:src="@drawable/ic_edit"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp" />
-
-        <ImageView
             android:id="@+id/deleteBtn"
             android:layout_width="30dp"
             android:layout_height="30dp"
@@ -56,6 +48,28 @@
             android:src="@drawable/ic_archive"/>
       </LinearLayout>
 
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:layout_marginTop="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:textStyle="bold"
+            android:text="@string/leave_of_absence_status_row_hint"/>
+
+        <TextView
+            android:id="@+id/statusTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:textStyle="bold"
+            android:text="ENVIADO"/>
+      </LinearLayout>
+      
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
@@ -176,16 +190,39 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="5dp"
             android:textStyle="bold"
-            android:text="@string/leave_of_absence_status_row_hint"/>
+            android:text="@string/leave_of_absence_duration_row_hint"/>
 
         <TextView
-            android:id="@+id/statusTV"
+            android:id="@+id/durationTV"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="0.4"
             android:layout_marginEnd="5dp"
+            android:text="0"/>
+      </LinearLayout>
+
+      <LinearLayout
+          android:id="@+id/notaRhLayout"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:layout_marginTop="10dp"
+          android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
             android:textStyle="bold"
-            android:text="Pulidos"/>
+            android:text="@string/leave_of_absence_nota_rh_row_hint"/>
+
+        <TextView
+            android:id="@+id/notaRhTV"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.4"
+            android:layout_marginEnd="5dp"
+            android:text=""/>
       </LinearLayout>
 
     </LinearLayout>

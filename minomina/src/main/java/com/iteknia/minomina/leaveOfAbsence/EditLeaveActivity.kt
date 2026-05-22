@@ -240,37 +240,14 @@ class EditLeaveActivity: BaseActivity() {
     }
 
     private fun onSaveLeave() {
-        if(checkData()) {
-            isLoading()
-            val leaveOfAbsenceRequest = ApiInvetek.LeaveOfAbsenceRequest(
-                leaveOfAbsenceList[leaveTypesSP.selectedItemPosition -1].permisoId,
-                DateTime(startDateCalendar.timeInMillis).toString("dd/MM/yyyy HH:mm:ss"),
-                DateTime(endDateCalendar.timeInMillis).toString("dd/MM/yyyy HH:mm:ss"),
-                commentsET.text.toString()
-            )
-            ApiInvetek.updateLeaveOfAbsences(this,leaveOfAbsenceId,
-                leaveOfAbsenceRequest,
-                object: ApiInvetek.RequestListener<JsonElement?>{
-                override fun onSuccess(response: JsonElement?) {
-                    Utils.log(tag, response.toString())
-                    Utils.buildNoCancelableDialog(this@EditLeaveActivity,
-                        getString(R.string.leave_updated_success),
-                        object : Utils.OnDialogActionInteraction{
-                            override fun onDialogAction() {
-                                finish()
-                            }
-                        })
-                }
-
-                override fun onResponse() {
-                    isDone()
-                }
-
-                override fun onError(error: String?) {
-                    Utils.buildOkDialog(this@EditLeaveActivity, getString(R.string.leave_updated_error))
+        Utils.buildNoCancelableDialog(
+            this,
+            getString(R.string.leave_edit_not_allowed_msg),
+            object : Utils.OnDialogActionInteraction {
+                override fun onDialogAction() {
+                    finish()
                 }
             })
-        }
     }
 
     private fun setupActionBar() {

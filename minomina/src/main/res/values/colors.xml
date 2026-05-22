@@ -12,6 +12,13 @@
     <color name="main_color_75">#BF76BC21</color>
     <color name="main_color_45">#7376BC21</color>
 
+    <!-- Estatus permisos (portal empleado) -->
+    <color name="leave_status_sent">#337ab7</color>
+    <color name="leave_status_approved">#28a745</color>
+    <color name="leave_status_rejected">#dc3545</color>
+    <color name="leave_status_review">#f0ad4e</color>
+    <color name="leave_status_default">#64748b</color>
+
     <color name="main_font_color">@color/black</color>
     <color name="secondary_font_color">#4D4D4D</color>
 

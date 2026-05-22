@@ -25,10 +25,10 @@ class MiNomina: Application() {
         // Cambia SOLO este valor para switchear entorno de la app.
         private val CURRENT_ENV = Env.DEV
 
-        // DEV: emulador Android Studio -> host local del PC
+        // DEV emulador: 10.0.2.2 = localhost del PC. Dispositivo físico: IP LAN del PC (ej. 192.168.x.x).
         private const val API_BASE_DEV = "http://10.0.2.2:8080/"
-        private const val API_BASE_QA = "https://10.0.2.2:8080/"
-        private const val API_BASE_PROD = "192.168.0.141"
+        private const val API_BASE_QA = "http://10.0.2.2:8080/"
+        private const val API_BASE_PROD = "http://192.168.0.141:8080/"
 
         val API_BASE: String = when (CURRENT_ENV) {
             Env.DEV -> API_BASE_DEV
@@ -36,9 +36,10 @@ class MiNomina: Application() {
             Env.PROD -> API_BASE_PROD
         }
 
-        private const val API_BASE_INVTEK_DEV = "http://iteknia.ddnsgeek.com:8088"
-        private const val API_BASE_INVTEK_QA = "http://iteknia.ddnsgeek.com:8088"
-        private const val API_BASE_INVTEK_PROD = "http://iteknia.ddnsgeek.com:8087"
+        // Permisos / login Invtek → api-itk (Laravel). Barra final obligatoria para Retrofit.
+        private const val API_BASE_INVTEK_DEV = "http://iteknia.ddnsgeek.com:8088/"
+        private const val API_BASE_INVTEK_QA = "http://iteknia.ddnsgeek.com:8088/"
+        private const val API_BASE_INVTEK_PROD = "http://iteknia.ddnsgeek.com:8087/"
 
         val API_BASE_INVTEK: String = when (CURRENT_ENV) {
             Env.DEV -> API_BASE_INVTEK_DEV

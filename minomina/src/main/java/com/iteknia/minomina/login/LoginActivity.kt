@@ -173,8 +173,12 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
                     }
 
                     override fun onError(error: String?) {
-                        Utils.buildOkDialog(this@LoginActivity,
-                            getString(R.string.client_not_exists_error))
+                        val msg = when {
+                            error == "invalid_credentials" -> getString(R.string.client_not_exists_error)
+                            !error.isNullOrBlank() -> error
+                            else -> getString(R.string.client_not_exists_error)
+                        }
+                        Utils.buildOkDialog(this@LoginActivity, msg)
                     }
                 }
             )

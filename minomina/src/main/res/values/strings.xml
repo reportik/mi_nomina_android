@@ -20,6 +20,8 @@
     <string name="permissions_not_granted">La aplicación requiere estos permisos para funcionar correctamente</string>
     <string name="error_invalid_api_key">Invalid apikey</string>
     <string name="under_maintenance_lbl">En mantenimiento, por favor intente mas tarde</string>
+    <string name="server_connection_error_msg">No se pudo conectar con el servidor. Verifique su red o que el servicio esté activo.</string>
+    <string name="server_error_msg">El servidor respondió con un error. Si persiste, contacte a soporte técnico.</string>
     <string name="error_timeout">Tiempo de respuesta excedido</string>
     <string name="session_expired_msg">Su sesión ha caducado. Por favor ingrese de nuevo.</string>
     <string name="app_needs_update_msg">Para poder seguir utilizando Mi Nómina necesita actualizar su aplicación.</string>
@@ -91,6 +93,14 @@
     <string name="leave_of_absence_type_row_hint">Tipo de permiso:</string>
     <string name="leave_of_absence_description_row_hint">Motivo:</string>
     <string name="leave_of_absence_status_row_hint">Estatus:</string>
+    <string name="leave_of_absence_duration_row_hint">Duración (días):</string>
+    <string name="leave_of_absence_nota_rh_row_hint">Nota RH:</string>
+    <string name="leave_summary_month_label">Permisos último mes</string>
+    <string name="leave_summary_vacation_label">Vacaciones disponibles</string>
+    <string name="cancel_leave_confirmation_msg">¿Está seguro que desea cancelar la solicitud?</string>
+    <string name="cancel_success_msg">Solicitud cancelada correctamente.</string>
+    <string name="start_date_today_error">La fecha de inicio no puede ser anterior a hoy.</string>
+    <string name="vacation_days_unavailable_error">No tienes días de vacaciones disponibles.</string>
     <string name="general_list_empty">No se encontró información para mostrar.</string>
     <string name="start_hint">Inicio</string>
     <string name="end_hint">Término</string>
@@ -125,6 +135,7 @@
     <string name="leave_updated_success">Tu solicitud fue actualizada, no se considera como autorizada. Esta será resuelta en horario hábil, en un plazo de 24 horas.</string>
     <string name="leave_saved_error">No se pudo guardar el permiso. Por favor intente más tarde.</string>
     <string name="leave_updated_error">No se pudo actualizar el permiso. Por favor intente más tarde.</string>
+    <string name="leave_edit_not_allowed_msg">No es posible editar solicitudes después de enviarlas.</string>
 
     //MAIN MENU
     <string name="main_menu_payrolls">Mis nominas</string>

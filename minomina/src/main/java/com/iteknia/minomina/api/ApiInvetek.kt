@@ -23,18 +23,18 @@ import retrofit2.http.*
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
-import java.util.*
 import java.util.concurrent.TimeUnit
 
 private const val RESOURCE_API = "api"
 
 private const val PATH_LOGIN = "/login"
 private const val PATH_HOME = "/home"
-private const val PATH_HUMAN_CAPITAL = "/capital-humano/permisos"
-private const val PATH_HUMAN_CAPITAL_LEAVE_UPDATE = "/capital-humano/permisos-update"
-private const val PATH_HUMAN_CAPITAL_LEAVE_DELETE = "/capital-humano/permisos-delete"
+private const val PATH_HUMAN_CAPITAL = "/capital-humano/permisos/mis-registros"
+private const val PATH_HUMAN_CAPITAL_CREATE = "/capital-humano/permisos/crear"
+private const val PATH_HUMAN_CAPITAL_DELETE = "/capital-humano/permisos/eliminar"
 private const val PATH_HUMAN_CAPITAL_TYPES = "/capital-humano/permisos/tipos"
-
+private const val PATH_HUMAN_CAPITAL_SUMMARY = "/capital-humano/permisos/resumen"
+private const val PATH_HUMAN_CAPITAL_VACATIONS = "/capital-humano/permisos/vacaciones-disponibles"
 
 private const val QUERY_USER = "user"
 private const val QUERY_PASS = "password"
@@ -48,8 +48,6 @@ object ApiInvetek {
 
     private const val TIME_OUT_MINUTES = 10
 
-
-
     private var api: API
     private lateinit var client: OkHttpClient
 
@@ -60,19 +58,30 @@ object ApiInvetek {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
         api = retrofit.create(API::class.java)
-
     }
 
-    private fun getClient(): OkHttpClient {
+    fun parseApiResponse(response: JsonElement?): ApiResponseResult {
+        val obj = response?.asJsonObject ?: return ApiResponseResult(true, null)
+        val status = obj.get("Status")?.asString
+        if (status == null) {
+            return ApiResponseResult(true, null)
+        }
+        val mensaje = obj.get("Mensaje")?.asString
+        return if (status.equals("Valido", ignoreCase = true)) {
+            ApiResponseResult(true, mensaje)
+        } else {
+            ApiResponseResult(false, mensaje)
+        }
+    }
 
+    data class ApiResponseResult(val isValid: Boolean, val mensaje: String?)
+
+    private fun getClient(): OkHttpClient {
         val logging = HttpLoggingInterceptor()
         logging.setLevel(HttpLoggingInterceptor.Level.BODY)
         val builder = OkHttpClient.Builder()
         client = builder.connectTimeout(TIME_OUT_MINUTES.toLong(), TimeUnit.MINUTES)
-            .readTimeout(
-                    TIME_OUT_MINUTES.toLong(),
-                    TimeUnit.MINUTES
-            )
+            .readTimeout(TIME_OUT_MINUTES.toLong(), TimeUnit.MINUTES)
             .addInterceptor(getInterceptor())
             .addInterceptor(logging)
             .build()
@@ -92,12 +101,11 @@ object ApiInvetek {
                 .header("version", java.lang.String.valueOf(Utils.getBuild()))
                 .header("versionString", java.lang.String.valueOf(Utils.getVersion()))
                 .header("language", "es")
-                //.header("token", Utils.getPreference(Fields.JWT))
                 .header("Authorization", "Bearer ${Utils.getPreference(Fields.JWT_INVTEK)}")
                 .header("device", Build.MANUFACTURER + " " + Build.MODEL)
                 .header(
-                        "osVersion",
-                        Build.VERSION.RELEASE + " " + VERSION_CODES::class.java.fields[Build.VERSION.SDK_INT].name
+                    "osVersion",
+                    Build.VERSION.RELEASE + " " + VERSION_CODES::class.java.fields[Build.VERSION.SDK_INT].name
                 )
                 .method(original.method, original.body)
 
@@ -105,55 +113,47 @@ object ApiInvetek {
                 builder.header("Cache-Control", "public, max-age=0")
             } else {
                 builder.header(
-                        "Cache-Control",
-                        "public, only-if-cached, max-stale=" +
-                                Constants.MAX_CACHE_STALE
+                    "Cache-Control",
+                    "public, only-if-cached, max-stale=" + Constants.MAX_CACHE_STALE
                 )
             }
             chain.proceed(builder.build())
         }
     }
 
-
-    //INVTEK
     fun login(
         context: Context,
         employeeNumber: String,
         password: String,
         listener: RequestListener<JsonElement?>
     ) {
-
         Utils.log(TAG, "login")
-        api.login(employeeNumber, password)
-            .enqueue(ApiCallback(context, listener))
+        api.login(employeeNumber, password).enqueue(ApiCallback(context, listener))
     }
 
-    fun me(
-        context: Context,
-        listener: RequestListener<JsonElement?>
-    ) {
-
+    fun me(context: Context, listener: RequestListener<JsonElement?>) {
         Utils.log(TAG, "me")
         api.me().enqueue(ApiCallback(context, listener))
     }
 
-
-    fun getLeaveOfAbsences(
-        context: Context,
-        listener: RequestListener<JsonElement?>
-    ) {
-
+    fun getLeaveOfAbsences(context: Context, listener: RequestListener<JsonElement?>) {
         Utils.log(TAG, "getLeaveOfAbsences")
-        api.getLeaveOfAbsences().enqueue(ApiCallback(context, listener))
+        api.getLeaveOfAbsences().enqueue(ApiCallback(context, listener, validateStatus = true))
     }
 
-    fun getLeaveOfAbsencesTypes(
-        context: Context,
-        listener: RequestListener<JsonElement?>
-    ) {
+    fun getLeaveOfAbsencesSummary(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getLeaveOfAbsencesSummary")
+        api.getLeaveOfAbsencesSummary().enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
 
+    fun getVacacionesDisponibles(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getVacacionesDisponibles")
+        api.getVacacionesDisponibles().enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun getLeaveOfAbsencesTypes(context: Context, listener: RequestListener<JsonElement?>) {
         Utils.log(TAG, "getLeaveOfAbsencesTypes")
-        api.getLeaveOfAbsencesTypes().enqueue(ApiCallback(context, listener))
+        api.getLeaveOfAbsencesTypes().enqueue(ApiCallback(context, listener, validateStatus = true))
     }
 
     fun saveLeaveOfAbsences(
@@ -161,53 +161,32 @@ object ApiInvetek {
         leaveOfAbsenceRequest: LeaveOfAbsenceRequest,
         listener: RequestListener<JsonElement?>
     ) {
-
         Utils.log(TAG, "saveLeaveOfAbsences")
         api.saveLeaveOfAbsence(
             leaveOfAbsenceRequest.incidenciaId,
             leaveOfAbsenceRequest.fechaHoraInicio,
             leaveOfAbsenceRequest.fechaHoraTermino,
             leaveOfAbsenceRequest.descripcion
-        ).enqueue(ApiCallback(context, listener))
-    }
-
-    fun updateLeaveOfAbsences(
-        context: Context,
-        leaveOfAbsenceId: String,
-        leaveOfAbsenceRequest: LeaveOfAbsenceRequest,
-        listener: RequestListener<JsonElement?>
-    ) {
-
-        Utils.log(TAG, "updateLeaveOfAbsences")
-        api.updateLeaveOfAbsence(
-            leaveOfAbsenceId,
-            leaveOfAbsenceRequest.incidenciaId,
-            leaveOfAbsenceRequest.fechaHoraInicio,
-            leaveOfAbsenceRequest.fechaHoraTermino,
-            leaveOfAbsenceRequest.descripcion
-        ).enqueue(ApiCallback(context, listener))
+        ).enqueue(ApiCallback(context, listener, validateStatus = true))
     }
 
     fun deleteLeaveOfAbsences(
         context: Context,
         leaveOfAbsenceId: String,
+        accion: String,
         listener: RequestListener<JsonElement?>
     ) {
-
         Utils.log(TAG, "deleteLeaveOfAbsences")
-        api.deleteLeaveOfAbsence(
-            leaveOfAbsenceId
-        ).enqueue(ApiCallback(context, listener))
+        api.deleteLeaveOfAbsence(leaveOfAbsenceId, accion)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
     }
+
     interface API {
-
-
-
-        ///INVTEK
-
         @POST("$RESOURCE_API$PATH_LOGIN")
-        fun login(@Query(QUERY_USER) user: String,
-                    @Query(QUERY_PASS) password: String): Call<JsonElement?>
+        fun login(
+            @Query(QUERY_USER) user: String,
+            @Query(QUERY_PASS) password: String
+        ): Call<JsonElement?>
 
         @GET("$RESOURCE_API$PATH_HOME")
         fun me(): Call<JsonElement?>
@@ -215,105 +194,93 @@ object ApiInvetek {
         @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL")
         fun getLeaveOfAbsences(): Call<JsonElement?>
 
+        @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL_SUMMARY")
+        fun getLeaveOfAbsencesSummary(): Call<JsonElement?>
+
+        @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL_VACATIONS")
+        fun getVacacionesDisponibles(): Call<JsonElement?>
+
         @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL_TYPES")
         fun getLeaveOfAbsencesTypes(): Call<JsonElement?>
 
-
         @FormUrlEncoded
-        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL")
+        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL_CREATE")
         fun saveLeaveOfAbsence(
-            @Field("incidenciaId")incidenciaId: String,
-            @Field("fechaHoraInicio")fechaHoraInicio: String,
-            @Field("fechaHoraTermino")fechaHoraTermino: String,
-            @Field("descripcion")descripcion: String): Call<JsonElement?>
+            @Field("incidenciaId") incidenciaId: String,
+            @Field("fechaHoraInicio") fechaHoraInicio: String,
+            @Field("fechaHoraTermino") fechaHoraTermino: String,
+            @Field("descripcion") descripcion: String
+        ): Call<JsonElement?>
 
         @FormUrlEncoded
-        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL_LEAVE_UPDATE")
-        fun updateLeaveOfAbsence(
-            @Field("id")id: String,
-            @Field("incidenciaId")incidenciaId: String,
-            @Field("fechaHoraInicio")fechaHoraInicio: String,
-            @Field("fechaHoraTermino")fechaHoraTermino: String,
-            @Field("descripcion")descripcion: String): Call<JsonElement?>
-        @FormUrlEncoded
-        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL_LEAVE_DELETE")
+        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL_DELETE")
         fun deleteLeaveOfAbsence(
-            @Field("id")id: String): Call<JsonElement?>
+            @Field("id") id: String,
+            @Field("accion") accion: String
+        ): Call<JsonElement?>
     }
 
-    data class LeaveOfAbsenceRequest(val incidenciaId: String,
-                                     val fechaHoraInicio: String,
-                                     val fechaHoraTermino: String,
-                                     val descripcion: String)
+    data class LeaveOfAbsenceRequest(
+        val incidenciaId: String,
+        val fechaHoraInicio: String,
+        val fechaHoraTermino: String,
+        val descripcion: String
+    )
+
     interface RequestListener<T> {
         fun onSuccess(response: T)
         fun onResponse()
         fun onError(error: String?)
     }
 
-    class ApiCallback<T>(var context: Context, var listener: RequestListener<T>) : Callback<T> {
-
+    class ApiCallback<T>(
+        var context: Context,
+        var listener: RequestListener<T>,
+        private val validateStatus: Boolean = false
+    ) : Callback<T> {
 
         private var error = ""
-        override fun onResponse(call: Call<T>, response: Response<T>) {
 
+        override fun onResponse(call: Call<T>, response: Response<T>) {
             Utils.log(TAG, "onResponse +++ " + response.raw())
             listener.onResponse()
 
             when {
                 response.code() >= 500 -> {
-                    Utils.buildNoCancelableDialog(context,
-                            context.getString(R.string.under_maintenance_lbl),
-                            object : Utils.OnDialogActionInteraction {
-                                override fun onDialogAction() {
-                                    listener.onError(null)
-                                }
-                            })
+                    Utils.log(TAG, "HTTP ${response.code()} ${response.message()}")
+                    Utils.buildNoCancelableDialog(
+                        context,
+                        context.getString(R.string.server_error_msg),
+                        object : Utils.OnDialogActionInteraction {
+                            override fun onDialogAction() {
+                                listener.onError(null)
+                            }
+                        })
                 }
                 response.code() >= 400 -> {
                     try {
                         val body = String(response.errorBody()!!.bytes())
                         Utils.log(TAG, body)
                         val responseJson = JSONObject(body)
-                        var errorCode = -1
-                        var errorMessage: String? = null
-/*                        if (responseJson.has("error")) {
-                            val errorJson = responseJson.getJSONObject("error")
-                            if(errorJson.has(Fields.CODE))
-                                errorCode = errorJson.getInt(Fields.CODE)
-                            errorMessage = errorJson.getString(Fields.MESSAGE)
-                        }
-
-                        if (response.code() == HttpURLConnection.HTTP_BAD_REQUEST) {
-                            if (errorCode == Errors.ENTITY_ALREADY_EXISTS) {
-                                error = Errors.ERROR_ENTITY_EXISTS
-                            } else if (errorCode == Errors.ENTITY_DOES_NOT_EXISTS) {
-                                error = Errors.ERROR_ENTITY_NOT_EXISTS
-                            }
-                        }
-                        if (response.code() == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                            Utils.buildNoCancelableDialog(context,
-                                    context.getString(R.string.session_expired_msg),
-                                    object : Utils.OnDialogActionInteraction {
-                                        override fun onDialogAction() {
-                                            Utils.logout(context)
-                                        }
-                                    })
-                        }
-                        if (response.code() == Errors.STATUS_CODE_UNPROCESSABLE) {
-                             if (errorCode == Errors.CUSTOM_ERROR) {
-                                Utils.buildOkDialog(context, errorMessage!!)
-                            }
-                        }*/
-                        listener.onError(error)
+                        listener.onError(extractErrorMessage(responseJson))
                     } catch (e: JSONException) {
                         Utils.error(TAG, e.message, e)
+                        listener.onError(null)
                     } catch (e: IOException) {
                         Utils.error(TAG, e.message, e)
+                        listener.onError(null)
                     }
                 }
                 else -> {
-                    listener.onSuccess(response.body()!!)
+                    val body = response.body()
+                    if (validateStatus && body is JsonElement) {
+                        val result = parseApiResponse(body)
+                        if (!result.isValid) {
+                            listener.onError(result.mensaje)
+                            return
+                        }
+                    }
+                    listener.onSuccess(body!!)
                 }
             }
         }
@@ -324,22 +291,25 @@ object ApiInvetek {
                 if (t is SocketTimeoutException) {
                     Utils.buildOkDialog(context, context.getString(R.string.error_timeout))
                 } else if (t is ConnectException) {
-                    Utils.buildNoCancelableDialog(context,
-                            context.getString(R.string.under_maintenance_lbl),
-                            object : Utils.OnDialogActionInteraction {
-                                override fun onDialogAction() {
-                                    listener.onError(null)
-                                }
-                            })
+                    Utils.log(TAG, "ConnectException: ${t.message}")
+                    Utils.buildNoCancelableDialog(
+                        context,
+                        context.getString(R.string.server_connection_error_msg),
+                        object : Utils.OnDialogActionInteraction {
+                            override fun onDialogAction() {
+                                listener.onError(null)
+                            }
+                        })
                 } else {
                     Utils.error(TAG, t.message, t)
-                    Utils.buildNoCancelableDialog(context,
-                            context.getString(R.string.under_maintenance_lbl),
-                            object : Utils.OnDialogActionInteraction {
-                                override fun onDialogAction() {
-                                    listener.onError(null)
-                                }
-                            })
+                    Utils.buildNoCancelableDialog(
+                        context,
+                        context.getString(R.string.under_maintenance_lbl),
+                        object : Utils.OnDialogActionInteraction {
+                            override fun onDialogAction() {
+                                listener.onError(null)
+                            }
+                        })
                 }
             } catch (e: Exception) {
                 Utils.error(TAG, e.message, e)
@@ -348,6 +318,16 @@ object ApiInvetek {
             listener.onResponse()
         }
 
+        private fun extractErrorMessage(responseJson: JSONObject): String? {
+            return when {
+                responseJson.has("Mensaje") -> responseJson.getString("Mensaje")
+                responseJson.has("message") -> responseJson.getString("message")
+                responseJson.has("error") -> {
+                    val err = responseJson.get("error")
+                    if (err is String) err else null
+                }
+                else -> null
+            }
+        }
     }
-
 }

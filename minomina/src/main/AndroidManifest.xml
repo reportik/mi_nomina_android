@@ -56,6 +56,7 @@
 
         <activity
             android:name=".leaveOfAbsence.EditLeaveActivity"
+            android:enabled="false"
             android:screenOrientation="portrait"/>
 
         <activity
