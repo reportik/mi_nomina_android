@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
 import android.text.Spannable
@@ -34,7 +35,6 @@ import com.iteknia.minomina.R
 import com.iteknia.minomina.api.Api
 import com.iteknia.minomina.api.Fields
 import com.iteknia.minomina.login.LoginActivity
-import com.iteknia.minomina.menu.MainMenuActivity
 
 import java.io.IOException
 import java.io.InputStream
@@ -316,6 +316,17 @@ object Utils {
     }
 
     @JvmStatic
+    fun canShowDialog(context: Context?): Boolean {
+        if (context == null) return false
+        if (context !is Activity) return false
+        if (context.isFinishing) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && context.isDestroyed) {
+            return false
+        }
+        return true
+    }
+
+    @JvmStatic
     fun buildNoCancelableDialog(
         context: Context,
         message: String,
@@ -329,6 +340,8 @@ object Utils {
         context: Context, message: String, buttonMsg: Int,
         listener: OnDialogActionInteraction
     ) {
+
+        if (!canShowDialog(context)) return
 
         try {
             AlertDialog.Builder(context)
@@ -352,12 +365,18 @@ object Utils {
 
     @JvmStatic
     fun buildOkDialog(context: Context?, message: String, buttonMsg: Int) {
-        AlertDialog.Builder(context)
-            .setMessage(message)
-            .setPositiveButton(
-                buttonMsg,
-                DialogInterface.OnClickListener { dialog, id -> dialog.dismiss() })
-            .create().show()
+        if (!canShowDialog(context)) return
+
+        try {
+            AlertDialog.Builder(context)
+                .setMessage(message)
+                .setPositiveButton(
+                    buttonMsg,
+                    DialogInterface.OnClickListener { dialog, id -> dialog.dismiss() })
+                .create().show()
+        } catch (e: Exception) {
+            Utils.error(TAG, e.message, e)
+        }
     }
 
     @JvmStatic
@@ -377,16 +396,22 @@ object Utils {
         positiveResourceMsg: Int, negativeResourceMsg: Int,
         listener: OnDialogActionInteraction
     ) {
-        AlertDialog.Builder(context)
-            .setMessage(message)
-            .setNegativeButton(
-                negativeResourceMsg
-            ) { dialog, which -> dialog.dismiss() }
-            .setPositiveButton(positiveResourceMsg) { dialog, id ->
-                dialog.dismiss()
-                listener.onDialogAction()
-            }
-            .create().show()
+        if (!canShowDialog(context)) return
+
+        try {
+            AlertDialog.Builder(context)
+                .setMessage(message)
+                .setNegativeButton(
+                    negativeResourceMsg
+                ) { dialog, which -> dialog.dismiss() }
+                .setPositiveButton(positiveResourceMsg) { dialog, id ->
+                    dialog.dismiss()
+                    listener.onDialogAction()
+                }
+                .create().show()
+        } catch (e: Exception) {
+            Utils.error(TAG, e.message, e)
+        }
     }
 
     @JvmStatic
@@ -396,18 +421,24 @@ object Utils {
         listener: OnDialogMultipleInteraction
 
     ) {
-        AlertDialog.Builder(context)
-            .setMessage(message)
-            .setNegativeButton(
-                negativeResourceMsg
-            ) { dialog, which ->
-                listener.onDialogCancel()
-            }
-            .setPositiveButton(positiveResourceMsg) { dialog, id ->
-                dialog.dismiss()
-                listener.onDialogAction()
-            }
-            .create().show()
+        if (!canShowDialog(context)) return
+
+        try {
+            AlertDialog.Builder(context)
+                .setMessage(message)
+                .setNegativeButton(
+                    negativeResourceMsg
+                ) { dialog, which ->
+                    listener.onDialogCancel()
+                }
+                .setPositiveButton(positiveResourceMsg) { dialog, id ->
+                    dialog.dismiss()
+                    listener.onDialogAction()
+                }
+                .create().show()
+        } catch (e: Exception) {
+            Utils.error(TAG, e.message, e)
+        }
     }
 
     @JvmStatic
@@ -497,13 +528,40 @@ object Utils {
     }
 
     @JvmStatic
+    fun isLoggedIn(): Boolean {
+        return getPreference(Fields.JWT_INVTEK).isNotBlank()
+    }
+
+    @JvmStatic
+    fun hasMiNominaSession(): Boolean {
+        return isLoggedIn()
+    }
+
+    @JvmStatic
+    fun saveEmployeeDisplayName(name: String?) {
+        if (!name.isNullOrBlank()) {
+            setPreference(Fields.EMPLOYEE_DISPLAY_NAME, name.trim())
+        }
+    }
+
+    @JvmStatic
+    fun getEmployeeDisplayName(): String {
+        return getPreference(Fields.EMPLOYEE_DISPLAY_NAME)
+    }
+
+    @JvmStatic
     fun logout(context: Context) {
         removePreference(Fields.JWT)
         removePreference(Fields.JWT_INVTEK)
-        (context as Activity).finish()
-        val loginIntent = Intent(context, MainMenuActivity::class.java)
+        removePreference(Fields.EMPLOYEE_DISPLAY_NAME)
+        removePreference(Fields.USERNAME)
+        val appContext = context.applicationContext
+        val loginIntent = Intent(appContext, LoginActivity::class.java)
         loginIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        context.startActivity(loginIntent)
+        appContext.startActivity(loginIntent)
+        if (context is Activity) {
+            context.finish()
+        }
     }
 
     @JvmStatic

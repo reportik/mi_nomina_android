@@ -3,6 +3,7 @@ package com.iteknia.minomina.api
 import android.content.Context
 import android.os.Build
 import android.os.Build.VERSION_CODES
+import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.iteknia.minomina.MiNomina
 import com.iteknia.minomina.R
@@ -22,6 +23,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.*
 import java.io.IOException
 import java.net.ConnectException
+import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 
@@ -29,12 +31,24 @@ private const val RESOURCE_API = "api"
 
 private const val PATH_LOGIN = "/login"
 private const val PATH_HOME = "/home"
+private const val PATH_SAVE_FCM_TOKEN = "/guarda-token"
 private const val PATH_HUMAN_CAPITAL = "/capital-humano/permisos/mis-registros"
 private const val PATH_HUMAN_CAPITAL_CREATE = "/capital-humano/permisos/crear"
 private const val PATH_HUMAN_CAPITAL_DELETE = "/capital-humano/permisos/eliminar"
 private const val PATH_HUMAN_CAPITAL_TYPES = "/capital-humano/permisos/tipos"
 private const val PATH_HUMAN_CAPITAL_SUMMARY = "/capital-humano/permisos/resumen"
 private const val PATH_HUMAN_CAPITAL_VACATIONS = "/capital-humano/permisos/vacaciones-disponibles"
+private const val PATH_HUMAN_CAPITAL_PROFILE = "/capital-humano/mi-perfil"
+private const val PATH_HUMAN_CAPITAL_PROFILE_CHANGES = "/capital-humano/mi-perfil/solicitar-cambios"
+private const val PATH_CHANGE_PASSWORD = "/capital-humano/change-password"
+private const val PATH_NOMINA_MIS_RECIBOS = "/capital-humano/nomina/mis-recibos"
+private const val PATH_NOMINA_ESTATUS = "/capital-humano/nomina/recibos"
+private const val PATH_NOMINA_VISTO_DESCARGADO = "/capital-humano/nomina/recibos"
+private const val PATH_NOTIFICACIONES = "/notificaciones"
+private const val PATH_NOTIFICACIONES_UNREAD = "/notificaciones/unread-count"
+private const val PATH_NOTIFICACIONES_READ_ALL = "/notificaciones/read-all"
+private const val PATH_NOTIFICACIONES_READ = "/notificaciones"
+private const val PATH_NOTIFICACIONES_DELETE_ALL = "/notificaciones/all"
 
 private const val QUERY_USER = "user"
 private const val QUERY_PASS = "password"
@@ -136,6 +150,15 @@ object ApiInvetek {
         api.me().enqueue(ApiCallback(context, listener))
     }
 
+    fun saveFcmToken(
+        context: Context,
+        token: String,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "saveFcmToken")
+        api.saveFcmToken(token, "mi-nomina").enqueue(ApiCallback(context, listener))
+    }
+
     fun getLeaveOfAbsences(context: Context, listener: RequestListener<JsonElement?>) {
         Utils.log(TAG, "getLeaveOfAbsences")
         api.getLeaveOfAbsences().enqueue(ApiCallback(context, listener, validateStatus = true))
@@ -181,6 +204,106 @@ object ApiInvetek {
             .enqueue(ApiCallback(context, listener, validateStatus = true))
     }
 
+    fun getProfile(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getProfile")
+        api.getProfile().enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun submitProfileChanges(
+        context: Context,
+        changes: List<com.iteknia.minomina.models.ProfileChange>,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "submitProfileChanges")
+        val cambiosJson = Gson().toJson(changes)
+        api.submitProfileChanges(cambiosJson)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun changePassword(
+        context: Context,
+        currentPassword: String,
+        newPassword: String,
+        confirmation: String,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "changePassword")
+        api.changePassword(currentPassword, newPassword, confirmation)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun getPayrolls(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getPayrolls")
+        api.getPayrolls().enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun onDownloadOrViewed(
+        context: Context,
+        payrollId: String,
+        isViewed: Boolean,
+        isDownloaded: Boolean,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "onDownloadOrViewed")
+        api.onDownloadOrViewed(payrollId, isViewed, isDownloaded)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun onStatusChanged(
+        context: Context,
+        payrollId: String,
+        status: String,
+        observation: String?,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "onStatusChanged")
+        api.onStatusChanged(payrollId, status, observation)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun getNotifications(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getNotifications")
+        api.getNotifications().enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun getUnreadNotificationsCount(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "getUnreadNotificationsCount")
+        api.getUnreadNotificationsCount()
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun markNotificationAsRead(
+        context: Context,
+        notificationId: String,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "markNotificationAsRead")
+        api.markNotificationAsRead(notificationId)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun markAllNotificationsAsRead(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "markAllNotificationsAsRead")
+        api.markAllNotificationsAsRead()
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun deleteNotification(
+        context: Context,
+        notificationId: String,
+        listener: RequestListener<JsonElement?>
+    ) {
+        Utils.log(TAG, "deleteNotification")
+        api.deleteNotification(notificationId)
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
+    fun deleteAllNotifications(context: Context, listener: RequestListener<JsonElement?>) {
+        Utils.log(TAG, "deleteAllNotifications")
+        api.deleteAllNotifications()
+            .enqueue(ApiCallback(context, listener, validateStatus = true))
+    }
+
     interface API {
         @POST("$RESOURCE_API$PATH_LOGIN")
         fun login(
@@ -190,6 +313,13 @@ object ApiInvetek {
 
         @GET("$RESOURCE_API$PATH_HOME")
         fun me(): Call<JsonElement?>
+
+        @FormUrlEncoded
+        @POST("$RESOURCE_API$PATH_SAVE_FCM_TOKEN")
+        fun saveFcmToken(
+            @Field("token") token: String,
+            @Field("app") app: String
+        ): Call<JsonElement?>
 
         @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL")
         fun getLeaveOfAbsences(): Call<JsonElement?>
@@ -218,6 +348,60 @@ object ApiInvetek {
             @Field("id") id: String,
             @Field("accion") accion: String
         ): Call<JsonElement?>
+
+        @GET("$RESOURCE_API$PATH_HUMAN_CAPITAL_PROFILE")
+        fun getProfile(): Call<JsonElement?>
+
+        @FormUrlEncoded
+        @POST("$RESOURCE_API$PATH_HUMAN_CAPITAL_PROFILE_CHANGES")
+        fun submitProfileChanges(
+            @Field("cambios") cambios: String
+        ): Call<JsonElement?>
+
+        @FormUrlEncoded
+        @POST("$RESOURCE_API$PATH_CHANGE_PASSWORD")
+        fun changePassword(
+            @Field("current_password") currentPassword: String,
+            @Field("password") password: String,
+            @Field("password_confirmation") passwordConfirmation: String
+        ): Call<JsonElement?>
+
+        @GET("$RESOURCE_API$PATH_NOMINA_MIS_RECIBOS")
+        fun getPayrolls(): Call<JsonElement?>
+
+        @FormUrlEncoded
+        @POST("$RESOURCE_API$PATH_NOMINA_ESTATUS/{id}/estatus")
+        fun onStatusChanged(
+            @Path("id") payrollId: String,
+            @Field("status") status: String,
+            @Field("observation") observation: String?
+        ): Call<JsonElement?>
+
+        @FormUrlEncoded
+        @POST("$RESOURCE_API$PATH_NOMINA_VISTO_DESCARGADO/{id}/visto-descargado")
+        fun onDownloadOrViewed(
+            @Path("id") payrollId: String,
+            @Field("isViewed") isViewed: Boolean,
+            @Field("isDownloaded") isDownloaded: Boolean
+        ): Call<JsonElement?>
+
+        @GET("$RESOURCE_API$PATH_NOTIFICACIONES")
+        fun getNotifications(): Call<JsonElement?>
+
+        @GET("$RESOURCE_API$PATH_NOTIFICACIONES_UNREAD")
+        fun getUnreadNotificationsCount(): Call<JsonElement?>
+
+        @POST("$RESOURCE_API$PATH_NOTIFICACIONES_READ/{id}/read")
+        fun markNotificationAsRead(@Path("id") notificationId: String): Call<JsonElement?>
+
+        @POST("$RESOURCE_API$PATH_NOTIFICACIONES_READ_ALL")
+        fun markAllNotificationsAsRead(): Call<JsonElement?>
+
+        @DELETE("$RESOURCE_API$PATH_NOTIFICACIONES/{id}")
+        fun deleteNotification(@Path("id") notificationId: String): Call<JsonElement?>
+
+        @DELETE("$RESOURCE_API$PATH_NOTIFICACIONES_DELETE_ALL")
+        fun deleteAllNotifications(): Call<JsonElement?>
     }
 
     data class LeaveOfAbsenceRequest(
@@ -247,15 +431,12 @@ object ApiInvetek {
 
             when {
                 response.code() >= 500 -> {
-                    Utils.log(TAG, "HTTP ${response.code()} ${response.message()}")
-                    Utils.buildNoCancelableDialog(
-                        context,
-                        context.getString(R.string.server_error_msg),
-                        object : Utils.OnDialogActionInteraction {
-                            override fun onDialogAction() {
-                                listener.onError(null)
-                            }
-                        })
+                    val serverMessage = extractErrorBodyMessage(response)
+                    Utils.log(TAG, "HTTP ${response.code()} ${response.message()} $serverMessage")
+                    listener.onError(serverMessage ?: context.getString(R.string.server_error_msg))
+                }
+                response.code() == HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                    handleUnauthorized(call, response)
                 }
                 response.code() >= 400 -> {
                     try {
@@ -316,6 +497,72 @@ object ApiInvetek {
                 Utils.buildOkDialog(context, context.getString(R.string.error_timeout))
             }
             listener.onResponse()
+        }
+
+        private fun handleUnauthorized(call: Call<T>, response: Response<T>) {
+            val path = call.request().url.encodedPath
+            val body = try {
+                response.errorBody()?.string().orEmpty()
+            } catch (e: IOException) {
+                Utils.error(TAG, e.message, e)
+                ""
+            }
+            if (body.isNotBlank()) {
+                Utils.log(TAG, body)
+            }
+
+            if (path.contains(PATH_LOGIN)) {
+                listener.onError(parseUnauthorizedError(body, "invalid_credentials"))
+                return
+            }
+
+            try {
+                if (body.isNotBlank()) {
+                    val responseJson = JSONObject(body)
+                    if (responseJson.optString("Status") == "Error") {
+                        listener.onError(extractErrorMessage(responseJson))
+                        return
+                    }
+                }
+            } catch (e: JSONException) {
+                Utils.error(TAG, e.message, e)
+            }
+
+            if (!Utils.canShowDialog(context)) {
+                Utils.logout(context)
+                return
+            }
+
+            Utils.buildNoCancelableDialog(
+                context,
+                context.getString(R.string.session_expired_msg),
+                object : Utils.OnDialogActionInteraction {
+                    override fun onDialogAction() {
+                        Utils.logout(context)
+                    }
+                }
+            )
+        }
+
+        private fun parseUnauthorizedError(body: String, fallback: String): String? {
+            if (body.isBlank()) return fallback
+            return try {
+                extractErrorMessage(JSONObject(body)) ?: fallback
+            } catch (e: JSONException) {
+                fallback
+            }
+        }
+
+        private fun extractErrorBodyMessage(response: Response<T>): String? {
+            return try {
+                val body = response.errorBody()?.string() ?: return null
+                if (body.isBlank()) return null
+                Utils.log(TAG, body)
+                extractErrorMessage(JSONObject(body))
+            } catch (e: Exception) {
+                Utils.error(TAG, e.message, e)
+                null
+            }
         }
 
         private fun extractErrorMessage(responseJson: JSONObject): String? {

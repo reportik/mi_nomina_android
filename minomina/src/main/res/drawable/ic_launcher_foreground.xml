@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sustituye el vector inventado por un primer plano real (PNG) tomado de los mipmap del launcher.
+    Con esto, `ic_launcher.xml` puede usar este recurso en su capa frontal.
+-->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@mipmap/ic_launcher_foreground" />

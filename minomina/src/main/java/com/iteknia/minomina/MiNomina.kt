@@ -23,7 +23,7 @@ class MiNomina: Application() {
         val TAG = MiNomina::class.java.name
         @JvmStatic
         // Cambia SOLO este valor para switchear entorno de la app.
-        private val CURRENT_ENV = Env.DEV
+        private val CURRENT_ENV = Env.PROD
 
         // DEV emulador: 10.0.2.2 = localhost del PC. Dispositivo físico: IP LAN del PC (ej. 192.168.x.x).
         private const val API_BASE_DEV = "http://10.0.2.2:8080/"

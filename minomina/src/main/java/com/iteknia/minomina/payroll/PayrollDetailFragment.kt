@@ -12,12 +12,16 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.downloader.OnDownloadListener
-import com.downloader.PRDownloader
 import com.github.barteksc.pdfviewer.PDFView
 import com.iteknia.minomina.R
+import com.iteknia.minomina.custom.FileDownloader
 import com.iteknia.minomina.models.Payroll
+import com.iteknia.minomina.api.Fields
 import com.iteknia.minomina.utils.Utils
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.disposables.Disposable
+import io.reactivex.schedulers.Schedulers
+import okhttp3.OkHttpClient
 import java.io.File
 
 class PayrollDetailFragment : Fragment(), View.OnClickListener {
@@ -37,6 +41,10 @@ class PayrollDetailFragment : Fragment(), View.OnClickListener {
     private lateinit var acceptBtn : LinearLayout
     private lateinit var downloadBtn : LinearLayout
     private lateinit var pdfView : PDFView
+    private var downloadDisposable: Disposable? = null
+    private val fileDownloader by lazy {
+        FileDownloader(OkHttpClient.Builder().build())
+    }
     private val currentPayroll: Payroll  by lazy {
         arguments?.getSerializable("payroll") as Payroll
     }
@@ -67,7 +75,7 @@ class PayrollDetailFragment : Fragment(), View.OnClickListener {
 
         val fileName = "myFile.pdf"
         downloadPdfFromInternet(currentPayroll.url,
-            getRootDirPath(requireContext()), fileName, false)
+            getRootDirPath(requireContext()), fileName)
 
         if(!currentPayroll.isViewed)
             mListener.onPayrollViewed(currentPayroll._id)
@@ -106,25 +114,29 @@ class PayrollDetailFragment : Fragment(), View.OnClickListener {
     }
 
 
-    private fun downloadPdfFromInternet(url: String, dirPath: String, fileName: String,
-                                        isDownload: Boolean) {
-        PRDownloader.download(
-            url,
-            dirPath,
-            fileName
-        ).build()
-            .start(object : OnDownloadListener {
-                override fun onDownloadComplete() {
+    override fun onDestroyView() {
+        downloadDisposable?.dispose()
+        super.onDestroyView()
+    }
 
-                    val downloadedFile = File(dirPath, fileName)
-                    showPdfFromFile(downloadedFile)
-
-                }
-
-                override fun onError(error: com.downloader.Error?) {
+    private fun downloadPdfFromInternet(url: String, dirPath: String, fileName: String) {
+        val targetFile = File(dirPath, fileName)
+        downloadDisposable?.dispose()
+        downloadDisposable = fileDownloader
+            .download(url, targetFile, Utils.getPreference(Fields.JWT_INVTEK))
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe({
+                // progreso de descarga
+            }, { error ->
+                Utils.log("PayrollDetail", error.localizedMessage ?: "pdf download error")
+                if (isAdded) {
                     Utils.toast(getString(R.string.pdf_load_failed_error))
                 }
-
+            }, {
+                if (isAdded) {
+                    showPdfFromFile(targetFile)
+                }
             })
     }
 

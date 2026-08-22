@@ -18,7 +18,9 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/white"
+            android:background="@color/main_color"
+            android:elevation="5dp"
+            app:theme="@style/ToolbarTheme"
             app:popupTheme="@style/Theme.MiNomina.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -34,40 +36,67 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center_horizontal">
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:gravity="center_horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
                 android:background="@android:color/white"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
 
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/vacationKardexInclude"
+                        layout="@layout/layout_vacation_kardex"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="16dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/vacationAnticipatedInfoTV"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:background="#E8F4FD"
+                        android:padding="14dp"
+                        android:text="@string/vacation_anticipated_info"
+                        android:textColor="@color/main_font_color"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textStyle="bold"
-                        android:textSize="@dimen/title_1_size"
-                        android:textColor="@color/main_font_color"
+                        android:layout_marginStart="4dp"
                         android:text="@string/start_hint"
-                        android:layout_marginStart="20dp"/>
+                        android:textColor="@color/main_font_color"
+                        android:textSize="@dimen/title_1_size"
+                        android:textStyle="bold" />
+
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="5dp"
-                        android:layout_marginTop="5dp"
                         android:layout_marginStart="5dp"
+                        android:layout_marginTop="5dp"
                         android:layout_marginEnd="5dp"
-                        android:layout_marginBottom="5dp">
+                        android:layout_marginBottom="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -84,21 +113,21 @@
                                     android:layout_height="wrap_content"
                                     android:hint="@string/start_date_hint"
                                     android:textColorHint="@color/inactive"
+                                    app:boxBackgroundColor="@android:color/transparent"
                                     app:boxStrokeWidth="0dp"
-                                    app:boxStrokeWidthFocused="0dp"
-                                    app:boxBackgroundColor="@android:color/transparent">
+                                    app:boxStrokeWidthFocused="0dp">
 
                                     <com.google.android.material.textfield.TextInputEditText
                                         android:id="@+id/startDateET"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
+                                        android:clickable="true"
+                                        android:focusable="false"
                                         android:inputType="date"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:textColor="@color/main_font_color"
-                                        android:textStyle="bold"
-                                        android:clickable="true"
-                                        android:focusable="false"/>
+                                        android:textStyle="bold" />
 
                                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -107,29 +136,29 @@
                             <RelativeLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="0.4"
-                                android:layout_marginStart="10dp">
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="0.4">
 
                                 <com.google.android.material.textfield.TextInputLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:hint="@string/start_hour_hint"
                                     android:textColorHint="@color/inactive"
+                                    app:boxBackgroundColor="@android:color/transparent"
                                     app:boxStrokeWidth="0dp"
-                                    app:boxStrokeWidthFocused="0dp"
-                                    app:boxBackgroundColor="@android:color/transparent">
+                                    app:boxStrokeWidthFocused="0dp">
 
                                     <com.google.android.material.textfield.TextInputEditText
                                         android:id="@+id/startHourET"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
+                                        android:clickable="true"
+                                        android:focusable="false"
                                         android:inputType="time"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:textColor="@color/main_font_color"
-                                        android:textStyle="bold"
-                                        android:clickable="true"
-                                        android:focusable="false" />
+                                        android:textStyle="bold" />
 
                                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -141,22 +170,22 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textStyle="bold"
-                        android:textSize="@dimen/title_1_size"
-                        android:textColor="@color/main_font_color"
-                        android:text="@string/end_hint"
+                        android:layout_marginStart="4dp"
                         android:layout_marginTop="20dp"
-                        android:layout_marginStart="20dp"/>
+                        android:text="@string/end_hint"
+                        android:textColor="@color/main_font_color"
+                        android:textSize="@dimen/title_1_size"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="5dp"
-                        android:layout_marginTop="5dp"
                         android:layout_marginStart="5dp"
+                        android:layout_marginTop="5dp"
                         android:layout_marginEnd="5dp"
-                        android:layout_marginBottom="5dp">
+                        android:layout_marginBottom="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -173,21 +202,21 @@
                                     android:layout_height="wrap_content"
                                     android:hint="@string/end_date_hint"
                                     android:textColorHint="@color/inactive"
+                                    app:boxBackgroundColor="@android:color/transparent"
                                     app:boxStrokeWidth="0dp"
-                                    app:boxStrokeWidthFocused="0dp"
-                                    app:boxBackgroundColor="@android:color/transparent">
+                                    app:boxStrokeWidthFocused="0dp">
 
                                     <com.google.android.material.textfield.TextInputEditText
                                         android:id="@+id/endDateET"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
+                                        android:clickable="true"
+                                        android:focusable="false"
                                         android:inputType="date"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:textColor="@color/main_font_color"
-                                        android:textStyle="bold"
-                                        android:clickable="true"
-                                        android:focusable="false"/>
+                                        android:textStyle="bold" />
 
                                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -196,29 +225,29 @@
                             <RelativeLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="0.4"
-                                android:layout_marginStart="10dp">
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="0.4">
 
                                 <com.google.android.material.textfield.TextInputLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:hint="@string/end_hour_hint"
                                     android:textColorHint="@color/inactive"
+                                    app:boxBackgroundColor="@android:color/transparent"
                                     app:boxStrokeWidth="0dp"
-                                    app:boxStrokeWidthFocused="0dp"
-                                    app:boxBackgroundColor="@android:color/transparent">
+                                    app:boxStrokeWidthFocused="0dp">
 
                                     <com.google.android.material.textfield.TextInputEditText
                                         android:id="@+id/endHourET"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
+                                        android:clickable="true"
+                                        android:focusable="false"
                                         android:inputType="time"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:textColor="@color/main_font_color"
-                                        android:textStyle="bold"
-                                        android:clickable="true"
-                                        android:focusable="false" />
+                                        android:textStyle="bold" />
 
                                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -230,28 +259,28 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textStyle="bold"
-                        android:textSize="@dimen/title_1_size"
-                        android:textColor="@color/main_font_color"
-                        android:text="@string/leave_type_hint"
+                        android:layout_marginStart="4dp"
                         android:layout_marginTop="20dp"
-                        android:layout_marginStart="20dp"/>
+                        android:text="@string/leave_type_hint"
+                        android:textColor="@color/main_font_color"
+                        android:textSize="@dimen/title_1_size"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="5dp"
-                        android:layout_marginTop="5dp"
                         android:layout_marginStart="5dp"
+                        android:layout_marginTop="5dp"
                         android:layout_marginEnd="5dp"
-                        android:layout_marginBottom="5dp">
+                        android:layout_marginBottom="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:orientation="vertical"
-                            android:gravity="center">
+                            android:gravity="center"
+                            android:orientation="vertical">
 
                             <Spinner
                                 android:id="@+id/leaveTypesSP"
@@ -267,22 +296,22 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textStyle="bold"
-                        android:textSize="@dimen/title_1_size"
-                        android:textColor="@color/main_font_color"
-                        android:text="@string/leave_reason_hint"
+                        android:layout_marginStart="4dp"
                         android:layout_marginTop="20dp"
-                        android:layout_marginStart="20dp"/>
+                        android:text="@string/leave_reason_hint"
+                        android:textColor="@color/main_font_color"
+                        android:textSize="@dimen/title_1_size"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="5dp"
-                        android:layout_marginTop="5dp"
                         android:layout_marginStart="5dp"
+                        android:layout_marginTop="5dp"
                         android:layout_marginEnd="5dp"
-                        android:layout_marginBottom="5dp">
+                        android:layout_marginBottom="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -293,28 +322,28 @@
                                 android:id="@+id/commentsET"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:minHeight="100dp"
-                                android:hint="@string/leave_of_absence_comments_hint"
-                                android:textColorHint="@color/inactive"
+                                android:background="@drawable/btn_main_white"
                                 android:gravity="start|top"
+                                android:hint="@string/leave_of_absence_comments_hint"
                                 android:inputType="textMultiLine"
-                                android:padding="20dp"
                                 android:lines="4"
-                                android:singleLine="false"
+                                android:minHeight="100dp"
                                 android:overScrollMode="always"
+                                android:padding="20dp"
                                 android:scrollHorizontally="false"
-                                android:background="@drawable/btn_main_white"/>
+                                android:singleLine="false"
+                                android:textColorHint="@color/inactive" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
 
-
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/saveBtn"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:layout_marginTop="30dp"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="16dp"
                     android:background="@drawable/btn_main"
                     android:gravity="center"
                     android:text="@string/general_save_lbl"

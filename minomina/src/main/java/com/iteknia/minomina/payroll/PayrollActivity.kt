@@ -1,23 +1,27 @@
 package com.iteknia.minomina.payroll
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.iteknia.minomina.R
-import com.iteknia.minomina.api.Api
+import com.iteknia.minomina.api.ApiInvetek
+import com.iteknia.minomina.api.Fields
 import com.iteknia.minomina.custom.BaseActivity
 import com.iteknia.minomina.custom.FileDownloader
-import com.iteknia.minomina.generatepassword.ChangePasswordActivity
 import com.iteknia.minomina.models.Payroll
-import com.iteknia.minomina.notifications.NotificationsActivity
 import com.iteknia.minomina.utils.Constants
 import com.iteknia.minomina.utils.Utils
 import io.reactivex.BackpressureStrategy
@@ -66,9 +70,6 @@ class PayrollActivity : BaseActivity(),
             mySupportFragmentManager, payrollListFragment,
             R.id.fragment
         )
-
-        Utils.registerFirebaseToken()
-
     }
 
     override fun onBackStackChanged() {
@@ -77,40 +78,38 @@ class PayrollActivity : BaseActivity(),
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-
-        menuInflater.inflate(R.menu.menu_main, menu)
-        val visibleFragment: Fragment = mySupportFragmentManager.findFragmentById(R.id.fragment)!!
-
+        // Sin menú overflow (cambio de contraseña / logout están en menú principal y Mi Perfil).
+        val visibleFragment = mySupportFragmentManager.findFragmentById(R.id.fragment)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
         if (visibleFragment is PayrollListFragment) {
-            supportActionBar?.setDisplayHomeAsUpEnabled(false)
             title?.text = getString(R.string.payroll_title)
-        } else if(visibleFragment is PayrollDetailFragment) {
-            supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
-
         return true
     }
 
     override fun onBackPressed() {
-        val visibleFragment: Fragment = mySupportFragmentManager.findFragmentById(R.id.fragment)!!
+        val visibleFragment = mySupportFragmentManager.findFragmentById(R.id.fragment)
 
-        if (visibleFragment is PayrollDetailFragment) {
-            if(currentPayroll.status == Payroll.STATUS_NEW)
-                Utils.buildOkDialog(this, getString(R.string.payroll_exit_msg))
-            else
-                super.onBackPressed()
+        when (visibleFragment) {
+            is PayrollDetailFragment -> {
+                if (currentPayroll.status == Payroll.STATUS_NEW) {
+                    Utils.buildOkDialog(this, getString(R.string.payroll_exit_msg))
+                } else {
+                    super.onBackPressed()
+                }
+            }
+            else -> finish() // Volver al menú principal
         }
-
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> onBackPressed()
-            R.id.actionNotifications -> onNotifications()
-            R.id.actionChangePassword -> onChangePassword()
-            R.id.actionLogout -> onLogout()
+        return when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressed()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
-        return true
     }
 
 
@@ -148,14 +147,25 @@ class PayrollActivity : BaseActivity(),
     }
 
     override fun onPayrollDownloaded(payrollId: String) {
+        val startDownload = {
+            onViewedOrDownloaded(payrollId, isViewed = true, isDownloaded = true)
+            downloadPdf(currentPayroll.name, currentPayroll.url)
+        }
+
+        // Android 10+: MediaStore Descargas no requiere WRITE_EXTERNAL_STORAGE.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startDownload()
+            return
+        }
+
         checkPermissions(
             object : OnPermissionsGranted {
                 override fun onPermissionGranted() {
-                    onViewedOrDownloaded(payrollId, isViewed = true, isDownloaded = true)
-                    downloadPdf(currentPayroll.name, currentPayroll.url)
+                    startDownload()
                 }
 
                 override fun onPermissionDenied() {
+                    Utils.toast(getString(R.string.general_error_msg))
                 }
 
                 override fun onNotPermissions() {
@@ -197,14 +207,11 @@ class PayrollActivity : BaseActivity(),
 
     private fun getPayrolls() {
         isLoading()
-        Api.getPayrolls(this, object : Api.RequestListener<JsonElement?> {
+        ApiInvetek.getPayrolls(this, object : ApiInvetek.RequestListener<JsonElement?> {
             override fun onSuccess(response: JsonElement?) {
                 Utils.log(tag, response.toString())
-                val gson = Gson()
-                val payrollsList: List<Payroll> = gson.fromJson(
-                    response,
-                    Array<Payroll>::class.java
-                ).toList()
+                val array = response?.asJsonObject?.get("data")?.asJsonArray
+                val payrollsList = Gson().fromJson(array, Array<Payroll>::class.java).toList()
                 payrollListFragment.loadPayrolls(payrollsList)
             }
 
@@ -213,13 +220,17 @@ class PayrollActivity : BaseActivity(),
             }
 
             override fun onError(error: String?) {
+                Utils.buildOkDialog(
+                    this@PayrollActivity,
+                    error ?: getString(R.string.general_error_msg)
+                )
             }
         })
     }
 
     private fun onViewedOrDownloaded(payrollId: String, isViewed: Boolean, isDownloaded: Boolean) {
-        Api.onDownloadOrViewed(this, payrollId, isViewed, isDownloaded,
-            object : Api.RequestListener<JsonElement?> {
+        ApiInvetek.onDownloadOrViewed(this, payrollId, isViewed, isDownloaded,
+            object : ApiInvetek.RequestListener<JsonElement?> {
                 override fun onSuccess(response: JsonElement?) {
                     Utils.log(tag, response.toString())
                 }
@@ -228,14 +239,15 @@ class PayrollActivity : BaseActivity(),
                 }
 
                 override fun onError(error: String?) {
+                    Utils.log(tag, error ?: "Error al marcar visto/descargado")
                 }
             })
     }
 
     private fun onStatusChange(payrollId: String, status: String, observation: String?) {
         isLoading()
-        Api.onStatusChanged(this, payrollId, status, observation,
-            object : Api.RequestListener<JsonElement?> {
+        ApiInvetek.onStatusChanged(this, payrollId, status, observation,
+            object : ApiInvetek.RequestListener<JsonElement?> {
                 override fun onSuccess(response: JsonElement?) {
                     Utils.log(tag, response.toString())
                     if (payrollObservationsBottomSheetFragment != null &&
@@ -257,17 +269,44 @@ class PayrollActivity : BaseActivity(),
                 }
 
                 override fun onError(error: String?) {
+                    Utils.buildOkDialog(
+                        this@PayrollActivity,
+                        error ?: getString(R.string.general_error_msg)
+                    )
                 }
             })
     }
 
     private fun downloadPdf(fileName: String, urlFile: String) {
+        val token = Utils.getPreference(Fields.JWT_INVTEK)
 
-        val folder: File =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val targetFile = File(folder, fileName)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            downloadPdfToPublicDownloads(fileName, urlFile, token)
+        } else {
+            downloadPdfLegacy(fileName, urlFile, token)
+        }
+    }
 
-        disposable = fileDownloader.download(urlFile, targetFile)
+    /** Android 10+: guarda en Descargas públicas vía MediaStore (sin permiso WRITE). */
+    private fun downloadPdfToPublicDownloads(fileName: String, urlFile: String, token: String) {
+        val resolver = contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+            put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val itemUri = resolver.insert(collection, values)
+        if (itemUri == null) {
+            Utils.toast(getString(R.string.pdf_load_failed_error))
+            return
+        }
+
+        disposable = fileDownloader
+            .download(urlFile, token) {
+                resolver.openOutputStream(itemUri)
+                    ?: throw IllegalStateException("No se pudo abrir Descargas para escribir el PDF")
+            }
             .throttleFirst(2, TimeUnit.SECONDS)
             .toFlowable(BackpressureStrategy.LATEST)
             .subscribeOn(Schedulers.io())
@@ -275,27 +314,65 @@ class PayrollActivity : BaseActivity(),
             .subscribe({
                 Toast.makeText(this, "$it% Descargado...", Toast.LENGTH_SHORT).show()
             }, {
-                Utils.log(tag, it.localizedMessage!!)
+                Utils.log(tag, it.localizedMessage ?: "Error al descargar PDF")
+                resolver.delete(itemUri, null, null)
+                Utils.toast(getString(R.string.pdf_load_failed_error))
             }, {
-                Toast.makeText(this, "Descarga completa", Toast.LENGTH_SHORT).show()
-
+                val done = ContentValues().apply {
+                    put(MediaStore.Downloads.IS_PENDING, 0)
+                }
+                resolver.update(itemUri, done, null, null)
+                Toast.makeText(this, "Guardado en Descargas", Toast.LENGTH_SHORT).show()
+                openDownloadedPdf(itemUri)
             })
     }
 
-    private fun onChangePassword() {
-        startActivity(Intent(this, ChangePasswordActivity::class.java))
+    /** Android 9 y anteriores: Descargas públicas con permiso WRITE. */
+    private fun downloadPdfLegacy(fileName: String, urlFile: String, token: String) {
+        val folder = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!folder.exists()) {
+            folder.mkdirs()
+        }
+        val targetFile = File(folder, fileName)
+
+        disposable = fileDownloader.download(urlFile, targetFile, token)
+            .throttleFirst(2, TimeUnit.SECONDS)
+            .toFlowable(BackpressureStrategy.LATEST)
+            .subscribeOn(Schedulers.io())
+            .observeOn(mainThread())
+            .subscribe({
+                Toast.makeText(this, "$it% Descargado...", Toast.LENGTH_SHORT).show()
+            }, {
+                Utils.log(tag, it.localizedMessage ?: "Error al descargar PDF")
+                Utils.toast(getString(R.string.pdf_load_failed_error))
+            }, {
+                Toast.makeText(this, "Guardado en Descargas", Toast.LENGTH_SHORT).show()
+                openDownloadedPdf(targetFile)
+            })
     }
 
-    private fun onNotifications() {
-        startActivity(Intent(this, NotificationsActivity::class.java))
-    }
-
-    private fun onLogout() {
-        Utils.buildActionDialog(this, getString(R.string.logout_confirmation_msg),
-        object: Utils.OnDialogActionInteraction {
-            override fun onDialogAction() {
-                Utils.logout(this@PayrollActivity)
+    private fun openDownloadedPdf(uri: Uri) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-        })
+            startActivity(Intent.createChooser(intent, "Abrir recibo"))
+        } catch (e: Exception) {
+            Utils.log(tag, e.localizedMessage ?: "No se pudo abrir el PDF descargado")
+        }
+    }
+
+    private fun openDownloadedPdf(file: File) {
+        try {
+            val uri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.fileprovider",
+                file
+            )
+            openDownloadedPdf(uri)
+        } catch (e: Exception) {
+            Utils.log(tag, e.localizedMessage ?: "No se pudo abrir el PDF descargado")
+        }
     }
 }

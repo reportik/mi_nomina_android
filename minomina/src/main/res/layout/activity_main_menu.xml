@@ -16,7 +16,9 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/white"
+            android:background="@color/main_color"
+            android:elevation="5dp"
+            app:theme="@style/ToolbarTheme"
             app:popupTheme="@style/Theme.MiNomina.PopupOverlay" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -26,27 +28,22 @@
         android:layout_height="match_parent"
         android:layout_marginTop="?attr/actionBarSize"
         android:orientation="vertical"
-        android:gravity="center"
-        android:background="@color/white">
+        android:gravity="top|center_horizontal"
+        android:background="@color/white"
+        android:paddingTop="16dp">
 
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/payrollBtn"
+        <TextView
+            android:id="@+id/employeeNameTV"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="5dp"
-            android:layout_margin="20dp"
-            app:cardBackgroundColor="@color/main_color">
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="@string/main_menu_payrolls"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="32sp"/>
-        </com.google.android.material.card.MaterialCardView>
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/main_color"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            tools:text="Juan Pérez García" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/leaveOfAbsenceBtn"
@@ -65,6 +62,68 @@
                 android:textColor="@color/white"
                 android:textStyle="bold"
                 android:textSize="32sp"/>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/MyprofileBtn"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:visibility="visible"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="5dp"
+            android:layout_margin="20dp"
+            app:cardBackgroundColor="@color/main_color">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/my_profile_title"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:textSize="32sp"/>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/payrollBtn"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:visibility="visible"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="5dp"
+            android:layout_margin="20dp"
+            app:cardBackgroundColor="@color/main_color">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/main_menu_payrolls"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:textSize="32sp"/>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/logoutBtn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeColor="@color/main_color"
+            app:strokeWidth="2dp"
+            app:cardBackgroundColor="@color/white">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/menu_logout_lbl"
+                android:textColor="@color/main_color"
+                android:textStyle="bold"
+                android:textSize="18sp" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 

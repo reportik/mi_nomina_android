@@ -8,5 +8,6 @@ object Fields {
     const val ROLE = "role"
     const val NAME = "name"
     const val USERNAME = "username"
+    const val EMPLOYEE_DISPLAY_NAME = "employeeDisplayName"
     const val MESSAGE = "message"
 }

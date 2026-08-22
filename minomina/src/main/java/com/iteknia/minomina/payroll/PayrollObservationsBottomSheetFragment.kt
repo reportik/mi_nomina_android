@@ -50,7 +50,8 @@ class PayrollObservationsBottomSheetFragment(private val mListener: OnFragmentIn
     }
 
     private fun checkData() {
-        if (observationsET.text.toString().trim().length > 40) {
+        val length = observationsET.text.toString().trim().length
+        if (length in 20..100) {
             createBtn.setBackgroundResource(R.drawable.btn_main)
             createBtn.setTextColor(
                 ContextCompat.getColor(

@@ -4,8 +4,8 @@ import io.reactivex.Observable
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.OutputStream
 import java.net.HttpURLConnection
-
 import java.util.concurrent.TimeUnit
 
 class FileDownloader(okHttpClient: OkHttpClient) {
@@ -24,9 +24,21 @@ class FileDownloader(okHttpClient: OkHttpClient) {
         this.okHttpClient = okHttpBuilder.build()
     }
 
-    fun download(url: String, file: File): Observable<Int> {
+    fun download(url: String, file: File, bearerToken: String? = null): Observable<Int> {
+        return download(url, bearerToken) { file.outputStream() }
+    }
+
+    fun download(
+        url: String,
+        bearerToken: String? = null,
+        outputStreamProvider: () -> OutputStream
+    ): Observable<Int> {
         return Observable.create<Int> { emitter ->
-            val request = Request.Builder().url(url).build()
+            val requestBuilder = Request.Builder().url(url)
+            if (!bearerToken.isNullOrBlank()) {
+                requestBuilder.header("Authorization", "Bearer $bearerToken")
+            }
+            val request = requestBuilder.build()
             val response = okHttpClient.newCall(request).execute()
             val body = response.body
             val responseCode = response.code
@@ -34,22 +46,33 @@ class FileDownloader(okHttpClient: OkHttpClient) {
                 responseCode < HttpURLConnection.HTTP_MULT_CHOICE &&
                 body != null) {
                 val length = body.contentLength()
-                body.byteStream().apply {
-                    file.outputStream().use { fileOut ->
+                body.byteStream().use { input ->
+                    outputStreamProvider().use { fileOut ->
                         var bytesCopied = 0
                         val buffer = ByteArray(BUFFER_LENGTH_BYTES)
-                        var bytes = read(buffer)
+                        var bytes = input.read(buffer)
                         while (bytes >= 0) {
                             fileOut.write(buffer, 0, bytes)
                             bytesCopied += bytes
-                            bytes = read(buffer)
-                            emitter.onNext(((bytesCopied * 100)/length).toInt())
+                            bytes = input.read(buffer)
+                            if (length > 0) {
+                                emitter.onNext(((bytesCopied * 100) / length).toInt())
+                            }
                         }
+                        fileOut.flush()
                     }
-                    emitter.onComplete()
                 }
+                emitter.onComplete()
             } else {
-                throw IllegalArgumentException("Error occurred when do http get $url")
+                val errorBody = try {
+                    body?.string()?.take(300)
+                } catch (e: Exception) {
+                    null
+                }
+                throw IllegalArgumentException(
+                    "Error HTTP $responseCode al descargar PDF: $url" +
+                        if (!errorBody.isNullOrBlank()) " | $errorBody" else ""
+                )
             }
         }
     }

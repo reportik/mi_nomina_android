@@ -11,19 +11,16 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentManager
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.JsonElement
 import com.iteknia.minomina.R
-import com.iteknia.minomina.api.Api
 import com.iteknia.minomina.api.ApiInvetek
-import com.iteknia.minomina.api.Errors
 import com.iteknia.minomina.api.Fields
 import com.iteknia.minomina.custom.BaseActivity
-import com.iteknia.minomina.leaveOfAbsence.LeaveOfAbsenceListActivity
 import com.iteknia.minomina.menu.MainMenuActivity
-import com.iteknia.minomina.payroll.PayrollActivity
 import com.iteknia.minomina.utils.Utils
 
-class LoginActivity : BaseActivity(), View.OnClickListener{
+class LoginActivity : BaseActivity(), View.OnClickListener {
 
     override val tag = LoginActivity::class.java.simpleName
     override val mySupportFragmentManager: FragmentManager
@@ -31,13 +28,18 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
     override val layoutId = R.layout.activity_login
     private var showPassword = false
 
-    private lateinit var  passwordET : EditText
-    private lateinit var  usernameET : EditText
-    private lateinit var  showPasswordImg : TextView
-    private lateinit var  loginType: String
+    private lateinit var passwordET: EditText
+    private lateinit var usernameET: EditText
+    private lateinit var showPasswordImg: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (Utils.isLoggedIn()) {
+            startActivity(Intent(this, MainMenuActivity::class.java))
+            finish()
+            return
+        }
 
         passwordET = findViewById(R.id.passwordET)
         usernameET = findViewById(R.id.usernameET)
@@ -48,13 +50,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
         val loginBtn = findViewById<AppCompatButton>(R.id.loginBtn)
 
         versionTV.text = Utils.getFullVersion()
-
-        loginType = intent.extras?.getString("loginType")!!
-
-        if(loginType == "MiNomina")
-            loginMsg.text = getString(R.string.login_to_continue_mi_nomina_msg)
-        else
-            loginMsg.text = getString(R.string.login_to_continue_invtek_msg)
+        loginMsg.text = getString(R.string.login_app_msg)
 
         loginBtn.setOnClickListener(this)
         showPasswordImg.setOnClickListener(this)
@@ -77,7 +73,6 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
         }
     }
 
-
     private fun onShowPassword() {
         if (!showPassword) {
             showPassword = true
@@ -88,7 +83,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
             passwordET.transformationMethod = PasswordTransformationMethod()
             showPasswordImg.setText(R.string.show_pass_hint)
         }
-        passwordET.setSelection(passwordET.getText().toString().length)
+        passwordET.setSelection(passwordET.text.toString().length)
     }
 
     private fun checkUser(): Boolean {
@@ -105,122 +100,83 @@ class LoginActivity : BaseActivity(), View.OnClickListener{
             Utils.buildOkDialog(this, getString(R.string.password_blank_error))
             return false
         }
-        if (passwordET.text.toString().trim().length < 8) {
-            Utils.buildOkDialog(this, getString(R.string.password_length_error))
-            return false
-        }
         return true
     }
 
     private fun onHandleLogin() {
-        if(loginType == "MiNomina")
-            onLogin()
-        else
-            onInvtekLogin()
-    }
-    private fun onLogin() {
-        if (checkData()) {
-            isLoading()
-            try {
-                Api.login(this@LoginActivity,
-                        usernameET.text.toString().trim(),
-                        Utils.getSHA1(passwordET.text.toString()),
-                        object : Api.RequestListener<JsonElement?> {
-
-                            override fun onSuccess(response: JsonElement?) {
-                                Utils.log(tag, response.toString())
-                                Utils.saveLoginObject(response?.asJsonObject!!)
-                                Utils.setPreference(Fields.USERNAME,
-                                        usernameET.text.toString().trim())
-                                launchMainActivity()
-                            }
-
-                            override fun onResponse() {
-                                isDone()
-                            }
-
-                            override fun onError(error: String?) {
-                                if (error == Errors.ERROR_ENTITY_NOT_EXISTS) {
-                                    Utils.buildOkDialog(this@LoginActivity,
-                                            getString(R.string.client_not_exists_error))
-                                }
-                            }
-                        })
-            } catch (e: Exception) {
-                Utils.error(tag, e.message, e)
-            }
-        }
-    }
-
-    private fun onInvtekLogin() {
-
-        //launchMainActivity()
+        if (!checkData()) return
         isLoading()
-        try {
+        val user = usernameET.text.toString().trim()
+        val password = passwordET.text.toString()
+        Utils.setPreference(Fields.USERNAME, user)
 
-            ApiInvetek.login(this@LoginActivity,usernameET.text.toString().trim(),
-                passwordET.text.toString(), object: ApiInvetek.RequestListener<JsonElement?> {
-                    override fun onSuccess(response: JsonElement?) {
-                        Utils.log(tag, response.toString())
-
-                        val jwt = response?.asJsonObject?.get("userToken")?.asString
-                        Utils.setPreference(Fields.JWT_INVTEK, jwt!!)
-                        launchMainActivity()
-                    }
-
-                    override fun onResponse() {
-                        isDone()
-                    }
-
-                    override fun onError(error: String?) {
-                        val msg = when {
-                            error == "invalid_credentials" -> getString(R.string.client_not_exists_error)
-                            !error.isNullOrBlank() -> error
-                            else -> getString(R.string.client_not_exists_error)
-                        }
-                        Utils.buildOkDialog(this@LoginActivity, msg)
-                    }
+        ApiInvetek.login(this, user, password, object : ApiInvetek.RequestListener<JsonElement?> {
+            override fun onSuccess(response: JsonElement?) {
+                val jwt = response?.asJsonObject?.get("userToken")?.asString
+                if (jwt.isNullOrBlank()) {
+                    Utils.buildOkDialog(this@LoginActivity, getString(R.string.client_not_exists_error))
+                    isDone()
+                    return
                 }
-            )
-//            Api.validateEmployee(this@LoginActivity,
-//                    employeeNumber,
-//                    object : Api.RequestListener<JsonElement?> {
-//
-//                        override fun onSuccess(response: JsonElement?) {
-//                            Utils.log(tag, response.toString())
-//                            val realm = Realm.getDefaultInstance()
-//                            realm.beginTransaction()
-//                            val currentUser = realm.createOrUpdateObjectFromJson(Employee::class.java, JSONObject(response.toString()))
-//                            if (workCenterId != null && workCenterId.isNotEmpty())
-//                                    currentUser.workCenterId = workCenterId
-//                            realm.commitTransaction()
-//                            Utils.setPreference(Constants.PREFERENCE_CURRENT_EMPLOYEE,  currentUser.NUMERO!!)
-//                            launchMainActivity()
-//                        }
-//
-//                        override fun onResponse() {
-//                            isDone()
-//                        }
-//
-//                        override fun onError(error: String?) {
-//                            if (error == Errors.ERROR_ENTITY_NOT_EXISTS) {
-//                                Utils.buildOkDialog(this@LoginActivity,
-//                                        getString(R.string.client_not_exists_error))
-//                            }
-//                        }
-//                    })
-        } catch (e: Exception) {
-            Utils.error(tag, e.message, e)
+                Utils.setPreference(Fields.JWT_INVTEK, jwt)
+                loadEmployeeProfileAndContinue()
+            }
+
+            override fun onResponse() {
+                isDone()
+            }
+
+            override fun onError(error: String?) {
+                val msg = when {
+                    error == "invalid_credentials" -> getString(R.string.client_not_exists_error)
+                    !error.isNullOrBlank() -> error
+                    else -> getString(R.string.client_not_exists_error)
+                }
+                Utils.buildOkDialog(this@LoginActivity, msg)
+            }
+        })
+    }
+
+    private fun loadEmployeeProfileAndContinue() {
+        ApiInvetek.me(this, object : ApiInvetek.RequestListener<JsonElement?> {
+            override fun onSuccess(response: JsonElement?) {
+                val name = response?.asJsonObject?.get("EMP_Nombre")?.asString
+                Utils.saveEmployeeDisplayName(name)
+                finishLoginFlow()
+            }
+
+            override fun onResponse() {}
+
+            override fun onError(error: String?) {
+                finishLoginFlow()
+            }
+        })
+    }
+
+    private fun finishLoginFlow() {
+        registerFcmTokenForInvtek()
+        isDone()
+        launchMainMenu()
+    }
+
+    private fun registerFcmTokenForInvtek() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) return@addOnCompleteListener
+            val fcmToken = task.result ?: return@addOnCompleteListener
+            ApiInvetek.saveFcmToken(this, fcmToken, object : ApiInvetek.RequestListener<JsonElement?> {
+                override fun onSuccess(response: JsonElement?) {
+                    Utils.log(tag, "FCM token guardado (Invtek)")
+                }
+
+                override fun onResponse() {}
+
+                override fun onError(error: String?) {}
+            })
         }
-
     }
 
-    private fun launchMainActivity() {
+    private fun launchMainMenu() {
         finish()
-        if(loginType == "MiNomina")
-            startActivity(Intent(this, PayrollActivity::class.java))
-        else
-            startActivity(Intent(this, LeaveOfAbsenceListActivity::class.java))
+        startActivity(Intent(this, MainMenuActivity::class.java))
     }
-
 }

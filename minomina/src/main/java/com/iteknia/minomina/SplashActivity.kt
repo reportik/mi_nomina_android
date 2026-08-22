@@ -3,8 +3,10 @@ package com.iteknia.minomina
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import androidx.fragment.app.FragmentManager
-import com.iteknia.minomina.api.Fields
+import com.google.firebase.messaging.FirebaseMessaging
 import com.iteknia.minomina.custom.BaseActivity
 import com.iteknia.minomina.login.LoginActivity
 import com.iteknia.minomina.menu.MainMenuActivity
@@ -21,12 +23,26 @@ class SplashActivity : BaseActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Handler().postDelayed({ init() }, 2000)
+        ensureNotificationPermission {
+            logFcmToken()
+            Handler(Looper.getMainLooper()).postDelayed({ init() }, 2000)
+        }
+    }
+
+    private fun logFcmToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w("FCM_TOKEN", "getToken falló", task.exception)
+                return@addOnCompleteListener
+            }
+            val token = task.result
+            Log.d("FCM_TOKEN", "Token: $token")
+        }
     }
 
     private fun init() {
         finish()
-        startActivity(Intent(this@SplashActivity, MainMenuActivity::class.java))
-
+        val next = if (Utils.isLoggedIn()) MainMenuActivity::class.java else LoginActivity::class.java
+        startActivity(Intent(this@SplashActivity, next))
     }
 }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.iteknia.minomina.R
@@ -19,6 +20,7 @@ class FirebaseMessagingService: FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
+        Log.d("FCM_TOKEN", "onNewToken: $token")
         if (Utils.getPreference(Fields.JWT).isNotBlank())
             Utils.registerFirebaseToken()
     }
@@ -56,7 +58,7 @@ class FirebaseMessagingService: FirebaseMessagingService() {
         val channelId: String = context?.getString(R.string.default_notification_channel_id)!!
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val notificationBuilder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(messageBody)
             .setAutoCancel(true)

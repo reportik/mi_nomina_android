@@ -4,9 +4,11 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.MenuItem
+import android.view.View
 import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.Spinner
+import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.textfield.TextInputEditText
@@ -17,8 +19,11 @@ import com.iteknia.minomina.api.ApiInvetek
 import com.iteknia.minomina.custom.BaseActivity
 import com.iteknia.minomina.custom.SpinnerAdapter
 import com.iteknia.minomina.models.LeaveOfAbsenceType
+import com.iteknia.minomina.models.VacationSummary
 import com.iteknia.minomina.utils.Utils
+import com.iteknia.minomina.utils.VacationKardexBinder
 import org.joda.time.DateTime
+import org.joda.time.Days
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -26,7 +31,7 @@ import java.util.Locale
 class NewLeaveActivity : BaseActivity() {
 
     companion object {
-        private const val CHE_VACACIONES = "6"
+        private const val MAX_DIAS_VACACIONES_SEGUIDOS = 5
     }
 
     override val tag: String
@@ -39,6 +44,7 @@ class NewLeaveActivity : BaseActivity() {
     private var startDateCalendar = Calendar.getInstance()
     private var endDateCalendar = Calendar.getInstance()
     private var diasVacacionesDisponibles = 0f
+    private var vacationSummary: VacationSummary? = null
 
     private lateinit var leaveOfAbsenceList: List<LeaveOfAbsenceType>
 
@@ -49,11 +55,13 @@ class NewLeaveActivity : BaseActivity() {
     private lateinit var leaveTypesSP: Spinner
     private lateinit var commentsET: EditText
     private lateinit var saveBtn: AppCompatButton
+    private lateinit var vacationKardexLayout: View
+    private lateinit var vacationAnticipatedInfoTV: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         getToolbar()
-        setupActionBar()
+        enableToolbarBackNavigation(getString(R.string.new_leave_title))
 
         startDateET = findViewById(R.id.startDateET)
         startHourET = findViewById(R.id.startHourET)
@@ -62,6 +70,8 @@ class NewLeaveActivity : BaseActivity() {
         leaveTypesSP = findViewById(R.id.leaveTypesSP)
         commentsET = findViewById(R.id.commentsET)
         saveBtn = findViewById(R.id.saveBtn)
+        vacationKardexLayout = findViewById(R.id.vacationKardexInclude)
+        vacationAnticipatedInfoTV = findViewById(R.id.vacationAnticipatedInfoTV)
 
         applyDefaultDates()
 
@@ -72,17 +82,48 @@ class NewLeaveActivity : BaseActivity() {
 
         leaveTypesSP.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                if (position > 0 && leaveOfAbsenceList[position - 1].permisoId == CHE_VACACIONES) {
-                    loadVacacionesDisponibles()
+                if (position <= 0) {
+                    hideVacationPanels()
+                    return
                 }
+                handleLeaveTypeSelection(leaveOfAbsenceList[position - 1])
             }
 
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                hideVacationPanels()
+            }
         }
 
         saveBtn.setOnClickListener { onSaveLeave() }
         getLeaveOfAbsenceTypes()
-        loadVacacionesDisponibles()
+    }
+
+    private fun hideVacationPanels() {
+        vacationKardexLayout.visibility = View.GONE
+        vacationAnticipatedInfoTV.visibility = View.GONE
+        saveBtn.isEnabled = true
+    }
+
+    private fun handleLeaveTypeSelection(selectedType: LeaveOfAbsenceType) {
+        if (!selectedType.isVacationType()) {
+            hideVacationPanels()
+            return
+        }
+
+        loadVacacionesDisponibles { summary ->
+            vacationSummary = summary
+            diasVacacionesDisponibles = summary.diasDisponibles
+            VacationKardexBinder.bind(vacationKardexLayout, summary)
+            vacationKardexLayout.visibility = View.VISIBLE
+
+            if (selectedType.requiresVacationBalance()) {
+                vacationAnticipatedInfoTV.visibility = View.GONE
+                saveBtn.isEnabled = summary.puedeSolicitar
+            } else {
+                vacationAnticipatedInfoTV.visibility = View.VISIBLE
+                saveBtn.isEnabled = true
+            }
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -172,6 +213,7 @@ class NewLeaveActivity : BaseActivity() {
                 endDateET.setText(DateTime(endDateCalendar.timeInMillis).toString("dd/MM/yyyy"))
                 endHourET.setText("18:00")
             }
+            validarLimiteDiasVacacionesSiAplica()
         } else {
             if (startDateET.text.isNullOrEmpty() || startHourET.text.isNullOrEmpty()) {
                 Utils.buildOkDialog(this, getString(R.string.start_date_not_selected_error))
@@ -181,10 +223,38 @@ class NewLeaveActivity : BaseActivity() {
                 endHourET.setText(
                     "${calendar.get(Calendar.HOUR_OF_DAY)}:${"%02d".format(calendar.get(Calendar.MINUTE))}"
                 )
+                validarLimiteDiasVacacionesSiAplica()
             } else {
                 Utils.buildOkDialog(this, getString(R.string.end_date_invalid_error))
             }
         }
+    }
+
+    private fun calcularDiasSolicitud(): Int {
+        val inicio = DateTime(startDateCalendar.timeInMillis).withTimeAtStartOfDay()
+        val fin = DateTime(endDateCalendar.timeInMillis).withTimeAtStartOfDay()
+        return Days.daysBetween(inicio, fin).days + 1
+    }
+
+    private fun obtenerTipoSeleccionado(): LeaveOfAbsenceType? {
+        if (leaveTypesSP.selectedItemPosition <= 0 || !::leaveOfAbsenceList.isInitialized) {
+            return null
+        }
+        return leaveOfAbsenceList[leaveTypesSP.selectedItemPosition - 1]
+    }
+
+    private fun validarLimiteDiasVacacionesSiAplica(): Boolean {
+        val selectedType = obtenerTipoSeleccionado() ?: return true
+        if (!selectedType.isVacationType()) {
+            return true
+        }
+
+        val diasSolicitados = calcularDiasSolicitud()
+        if (diasSolicitados > MAX_DIAS_VACACIONES_SEGUIDOS) {
+            Utils.buildOkDialog(this, getString(R.string.vacation_max_days_error))
+            return false
+        }
+        return true
     }
 
     private fun loadLeaveTypes(leaveOfAbsenceTypesList: List<LeaveOfAbsenceType>) {
@@ -224,10 +294,13 @@ class NewLeaveActivity : BaseActivity() {
         })
     }
 
-    private fun loadVacacionesDisponibles() {
+    private fun loadVacacionesDisponibles(onLoaded: ((VacationSummary) -> Unit)? = null) {
         ApiInvetek.getVacacionesDisponibles(this, object : ApiInvetek.RequestListener<JsonElement?> {
             override fun onSuccess(response: JsonElement?) {
-                diasVacacionesDisponibles = response?.asJsonObject?.get("diasDisponibles")?.asFloat ?: 0f
+                val summary = VacationKardexBinder.parseSummary(response) ?: return
+                diasVacacionesDisponibles = summary.diasDisponibles
+                vacationSummary = summary
+                onLoaded?.invoke(summary)
             }
 
             override fun onResponse() {}
@@ -257,8 +330,13 @@ class NewLeaveActivity : BaseActivity() {
         if (!checkData()) return
 
         val selectedType = leaveOfAbsenceList[leaveTypesSP.selectedItemPosition - 1]
-        if (selectedType.permisoId == CHE_VACACIONES && diasVacacionesDisponibles <= 0f) {
+        if (selectedType.requiresVacationBalance() && diasVacacionesDisponibles <= 0f) {
             Utils.buildOkDialog(this, getString(R.string.vacation_days_unavailable_error))
+            return
+        }
+
+        if (selectedType.isVacationType() && calcularDiasSolicitud() > MAX_DIAS_VACACIONES_SEGUIDOS) {
+            Utils.buildOkDialog(this, getString(R.string.vacation_max_days_error))
             return
         }
 
@@ -298,12 +376,8 @@ class NewLeaveActivity : BaseActivity() {
             })
     }
 
-    private fun setupActionBar() {
-        setSupportActionBar(toolbar)
-        val actionBar = supportActionBar ?: return
-        actionBar.setDisplayHomeAsUpEnabled(true)
-        actionBar.setDisplayShowHomeEnabled(true)
-        actionBar.elevation = 5f
-        actionBar.title = getString(R.string.new_leave_title)
+    override fun onSupportNavigateUp(): Boolean {
+        navigateUpOrFinish()
+        return true
     }
 }

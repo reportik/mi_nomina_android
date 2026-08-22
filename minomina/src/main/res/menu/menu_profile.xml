@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actionProfileMenu"
+        android:icon="@drawable/ic_more_vert"
+        android:title="@string/profile_menu_title"
+        app:showAsAction="always">
+        <menu>
+            <item
+                android:id="@+id/actionRequestChanges"
+                android:title="@string/profile_request_changes" />
+            <item
+                android:id="@+id/actionChangePassword"
+                android:title="@string/profile_change_password" />
+            <item
+                android:id="@+id/actionPrivacyNotice"
+                android:title="@string/profile_privacy_notice" />
+            <item
+                android:id="@+id/actionLogout"
+                android:title="@string/menu_logout_lbl" />
+        </menu>
+    </item>
+
+</menu>

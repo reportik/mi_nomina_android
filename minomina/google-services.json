@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "564163384974",
     "project_id": "mi-nomina-iteknia",
-    "storage_bucket": "mi-nomina-iteknia.appspot.com"
+    "storage_bucket": "mi-nomina-iteknia.firebasestorage.app"
   },
   "client": [
     {
@@ -12,12 +12,7 @@
           "package_name": "com.iteknia.minomina"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "564163384974-4qf4aomhsijm9l74oo4u3jecaalklnoe.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
           "current_key": "AIzaSyCXRRmZ76gpNNi3EHfdRc263z0PbQipoNI"
@@ -25,12 +20,26 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "564163384974-4qf4aomhsijm9l74oo4u3jecaalklnoe.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564163384974:android:f4a7ff25961ed9f95a5bdf",
+        "android_client_info": {
+          "package_name": "com.iteknia.minomina.v2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXRRmZ76gpNNi3EHfdRc263z0PbQipoNI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
         }
       }
     }

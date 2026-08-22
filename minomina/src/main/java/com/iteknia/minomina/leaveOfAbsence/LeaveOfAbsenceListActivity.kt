@@ -6,7 +6,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,7 +16,10 @@ import com.iteknia.minomina.R
 import com.iteknia.minomina.api.ApiInvetek
 import com.iteknia.minomina.custom.BaseActivity
 import com.iteknia.minomina.models.LeaveOfAbsence
+import com.iteknia.minomina.models.VacationSummary
 import com.iteknia.minomina.utils.Utils
+import com.iteknia.minomina.utils.VacationFormatter
+import com.iteknia.minomina.utils.VacationKardexBinder
 
 class LeaveOfAbsenceListActivity : BaseActivity(),
     LeaveOfAbsenceListAdapter.OnLeaveOfAbsenceListInteraction {
@@ -33,20 +35,20 @@ class LeaveOfAbsenceListActivity : BaseActivity(),
     private lateinit var leaveOfAbsenceList: RecyclerView
     private lateinit var emptyView: TextView
     private lateinit var summaryLayout: View
+    private lateinit var vacationKardexLayout: View
     private lateinit var permisosMesTV: TextView
     private lateinit var vacacionesDisponiblesTV: TextView
+    private var vacationSummary: VacationSummary? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {}
-        })
         getToolbar()
         setupActionBar()
 
         leaveOfAbsenceList = findViewById(R.id.leaveOfAbsenceList)
         emptyView = findViewById(R.id.emptyView)
         summaryLayout = findViewById(R.id.summaryLayout)
+        vacationKardexLayout = findViewById(R.id.vacationKardexInclude)
         permisosMesTV = findViewById(R.id.permisosMesTV)
         vacacionesDisponiblesTV = findViewById(R.id.vacacionesDisponiblesTV)
 
@@ -56,15 +58,15 @@ class LeaveOfAbsenceListActivity : BaseActivity(),
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.menu_leave, menu)
+        menuInflater.inflate(R.menu.menu_app_toolbar, menu)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.actionLogout) {
-            onLogout()
+        if (handleToolbarLogoutItem(item) { onLogout() }) {
+            return true
         }
-        return true
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onResume() {
@@ -115,10 +117,12 @@ class LeaveOfAbsenceListActivity : BaseActivity(),
     private fun getLeaveOfAbsenceSummary() {
         ApiInvetek.getLeaveOfAbsencesSummary(this, object : ApiInvetek.RequestListener<JsonElement?> {
             override fun onSuccess(response: JsonElement?) {
-                val json = response?.asJsonObject ?: return
+                val summary = VacationKardexBinder.parseSummary(response) ?: return
+                vacationSummary = summary
                 summaryLayout.visibility = View.VISIBLE
-                permisosMesTV.text = json.get("permisosUltimoMes")?.asString ?: "0"
-                vacacionesDisponiblesTV.text = json.get("diasVacacionesDisponibles")?.asString ?: "0"
+                permisosMesTV.text = response?.asJsonObject?.get("permisosUltimoMes")?.asString ?: "0"
+                vacacionesDisponiblesTV.text = VacationFormatter.format(summary.diasDisponibles, 1)
+                VacationKardexBinder.bind(vacationKardexLayout, summary)
             }
 
             override fun onResponse() {}
@@ -179,20 +183,16 @@ class LeaveOfAbsenceListActivity : BaseActivity(),
     }
 
     private fun onLogout() {
-        Utils.buildActionDialog(
-            this,
-            getString(R.string.logout_confirmation_msg),
-            object : Utils.OnDialogActionInteraction {
-                override fun onDialogAction() {
-                    Utils.logout(this@LeaveOfAbsenceListActivity)
-                }
-            })
+        confirmLogout()
     }
 
     private fun setupActionBar() {
-        setSupportActionBar(toolbar)
-        val actionBar = supportActionBar ?: return
-        actionBar.setDisplayHomeAsUpEnabled(false)
-        actionBar.setDisplayShowHomeEnabled(false)
+        enableToolbarBackNavigation(getString(R.string.main_menu_leave_of_absence))
+        title?.text = getString(R.string.main_menu_leave_of_absence)
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        navigateUpOrFinish()
+        return true
     }
 }

@@ -13,9 +13,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentManager
 import com.google.gson.JsonElement
 import com.iteknia.minomina.R
-import com.iteknia.minomina.api.Api
-import com.iteknia.minomina.api.Errors
-import com.iteknia.minomina.api.Fields
+import com.iteknia.minomina.api.ApiInvetek
 import com.iteknia.minomina.custom.BaseActivity
 import com.iteknia.minomina.utils.Utils
 
@@ -160,40 +158,37 @@ class ChangePasswordActivity: BaseActivity(), View.OnClickListener {
     }
 
     private fun onGeneratePassword() {
-        if(checkData()) {
+        if (checkData()) {
             isLoading()
-            try {
-                Api.changePassword(this,
-                        Utils.getPreference(Fields.USERNAME),
-                        Utils.getSHA1(currentPasswordET.text.toString()),
-                        Utils.getSHA1(passwordET.text.toString()),
-                        object : Api.RequestListener<JsonElement?> {
-                            override fun onSuccess(response: JsonElement?) {
-                                Utils.log(tag, response.toString())
-                                Utils.buildNoCancelableDialog(this@ChangePasswordActivity,
-                                        getString(R.string.password_generated_successfully),
-                                        object : Utils.OnDialogActionInteraction {
-                                            override fun onDialogAction() {
-                                                finish()
-                                            }
-                                        })
-                            }
-
-                            override fun onResponse() {
-                                isDone()
-                            }
-
-                            override fun onError(error: String?) {
-                                if (error == Errors.ERROR_ENTITY_NOT_EXISTS) {
-                                    Utils.buildOkDialog(this@ChangePasswordActivity,
-                                            getString(R.string.generate_client_not_exists_error))
+            ApiInvetek.changePassword(
+                this,
+                currentPasswordET.text.toString(),
+                passwordET.text.toString(),
+                confirmPasswordET.text.toString(),
+                object : ApiInvetek.RequestListener<JsonElement?> {
+                    override fun onSuccess(response: JsonElement?) {
+                        Utils.buildNoCancelableDialog(
+                            this@ChangePasswordActivity,
+                            getString(R.string.password_generated_successfully),
+                            R.string.general_accept_lbl,
+                            object : Utils.OnDialogActionInteraction {
+                                override fun onDialogAction() {
+                                    Utils.logout(this@ChangePasswordActivity)
                                 }
-                            }
-                        })
-            } catch (e: Exception) {
-                Utils.error(tag, e.message, e)
-            }
+                            })
+                    }
 
+                    override fun onResponse() {
+                        isDone()
+                    }
+
+                    override fun onError(error: String?) {
+                        Utils.buildOkDialog(
+                            this@ChangePasswordActivity,
+                            error ?: getString(R.string.generate_client_not_exists_error)
+                        )
+                    }
+                })
         }
     }
 }

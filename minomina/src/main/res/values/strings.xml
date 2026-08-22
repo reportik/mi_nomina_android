@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Mi Nomina</string>
+    <string name="app_name">Mi nomina v2</string>
     <string name="default_notification_channel_id" translatable="false">mi_nomina_notification_channel</string>
 
     //GENERAL
@@ -18,6 +18,7 @@
     <string name="logout_msg">¿Está seguro que desea cerrar sesión? </string>
 
     <string name="permissions_not_granted">La aplicación requiere estos permisos para funcionar correctamente</string>
+    <string name="notification_permission_rationale">Permite las notificaciones para avisarte cuando RH aprueba o rechaza tus permisos.</string>
     <string name="error_invalid_api_key">Invalid apikey</string>
     <string name="under_maintenance_lbl">En mantenimiento, por favor intente mas tarde</string>
     <string name="server_connection_error_msg">No se pudo conectar con el servidor. Verifique su red o que el servicio esté activo.</string>
@@ -31,6 +32,8 @@
     <string name="welcome_back_msg">¡Bienvenid@!</string>
     <string name="login_to_continue_mi_nomina_msg">Ingrese con tus credenciales de Mi Nomina para continuar</string>
     <string name="login_to_continue_invtek_msg">Ingrese con tus credenciales de INVTEK para continuar</string>
+    <string name="login_app_msg">Ingresa con tu número de empleado y contraseña</string>
+    <string name="main_menu_welcome">Bienvenido</string>
     <string name="show_pass_hint">Mostrar</string>
     <string name="hide_pass_hint">Ocultar</string>
     <string name="user_hint">Numero de empleado</string>
@@ -50,7 +53,7 @@
     <string name="current_password_hint">Contraseña actual</string>
     <string name="confirm_password_hint">Confirmar nueva contraseña</string>
     <string name="password_not_match_error">La confirmación de la contraseña no coincide</string>
-    <string name="password_generated_successfully">Su contraseña ha sido actualizada correctamente</string>
+    <string name="password_generated_successfully">Contraseña actualizada correctamente</string>
     <string name="generate_pass_btn">Crear contraseña</string>
     <string name="generate_client_not_exists_error">Error al cambiar su contraseña. Verifique que su contraseña actual sea la correcta.</string>
 
@@ -66,7 +69,7 @@
     <string name="payroll_exit_msg">Por favor acepte o deje su inconformidad acerca de su nómina antes de salir</string>
     <string name="payroll_status_changed_msg">Su nómina ha sido procesada correctamente</string>
     <string name="payroll_observations_hint">Explique brevemente por qué no está conforme</string>
-    <string name="payroll_observations_help">Debe escribir minimo 40 caracteres</string>
+    <string name="payroll_observations_help">Debe escribir minimo 20 caracteres</string>
     <string name="payroll_observations_counter">%1$d/100</string>
     <string name="payroll_not_available_msg">Para poder visualizar la nomina que esta solicitando primero debe revisar las nominas pendientes</string>
     <string name="payroll_download_progress">%1$d% Descargado</string>
@@ -78,6 +81,9 @@
     //NOTIFICATIONS
     <string name="notifications_title">Notificaciones</string>
     <string name="notifications_empty_msg">Por el momento no existen notificaciones para mostrar.</string>
+    <string name="notifications_clear_all_lbl">Quitar todo</string>
+    <string name="notifications_clear_all_confirmation_msg">¿Desea quitar todas las notificaciones?</string>
+    <string name="notifications_delete_error_msg">No fue posible quitar la notificación.</string>
 
     //MENU
     <string name="menu_logout_lbl">Cerrar Sesión</string>
@@ -96,11 +102,19 @@
     <string name="leave_of_absence_duration_row_hint">Duración (días):</string>
     <string name="leave_of_absence_nota_rh_row_hint">Nota RH:</string>
     <string name="leave_summary_month_label">Permisos último mes</string>
-    <string name="leave_summary_vacation_label">Vacaciones disponibles</string>
+    <string name="leave_summary_vacation_label">Días a disfrutar</string>
+    <string name="vacation_kardex_title">Resumen de vacaciones</string>
+    <string name="vacation_years_completed_label">Años cumplidos</string>
+    <string name="vacation_years_proportional_label">Años proporcional</string>
+    <string name="vacation_days_entitled_label">Días de vacaciones</string>
+    <string name="vacation_days_taken_label">Días tomados</string>
+    <string name="vacation_days_available_label">Días a disfrutar</string>
+    <string name="vacation_anticipated_info">Las vacaciones anticipadas no requieren saldo de vacaciones disponible. RH autorizará la solicitud.</string>
     <string name="cancel_leave_confirmation_msg">¿Está seguro que desea cancelar la solicitud?</string>
     <string name="cancel_success_msg">Solicitud cancelada correctamente.</string>
     <string name="start_date_today_error">La fecha de inicio no puede ser anterior a hoy.</string>
     <string name="vacation_days_unavailable_error">No tienes días de vacaciones disponibles.</string>
+    <string name="vacation_max_days_error">No puedes solicitar más de 5 días seguidos de vacaciones.</string>
     <string name="general_list_empty">No se encontró información para mostrar.</string>
     <string name="start_hint">Inicio</string>
     <string name="end_hint">Término</string>
@@ -137,6 +151,64 @@
     <string name="leave_updated_error">No se pudo actualizar el permiso. Por favor intente más tarde.</string>
     <string name="leave_edit_not_allowed_msg">No es posible editar solicitudes después de enviarlas.</string>
 
+    //MY PROFILE
+    <string name="my_profile_title">Mi perfil</string>
+    <string name="profile_menu_title">Opciones</string>
+    <string name="profile_request_changes">Solicitar modificaciones</string>
+    <string name="profile_change_password">Cambiar contraseña</string>
+    <string name="profile_privacy_notice">Aviso de privacidad</string>
+    <string name="profile_privacy_notice_url">https://sites.google.com/view/iteknia/inicio</string>
+    <string name="profile_confirm_changes">Enviar solicitud de cambios</string>
+    <string name="profile_code_label">Código de empleado</string>
+    <string name="profile_edit_mode_title">Modo edición</string>
+    <string name="profile_edit_mode_hint">Modifica los datos que necesites y confirma al terminar. Los cambios se enviarán a Recursos Humanos para su validación.</string>
+    <string name="profile_section_personal">Información personal</string>
+    <string name="profile_section_address">Domicilio</string>
+    <string name="profile_section_contact">Contacto</string>
+    <string name="profile_section_emergency">Emergencias</string>
+    <string name="profile_section_laboral">Datos laborales (solo lectura)</string>
+    <string name="profile_field_nombre">Nombre *</string>
+    <string name="profile_field_primer_apellido">Primer apellido *</string>
+    <string name="profile_field_segundo_apellido">Segundo apellido</string>
+    <string name="profile_field_sexo">Sexo</string>
+    <string name="profile_field_fecha_nacimiento">Fecha de nacimiento</string>
+    <string name="profile_field_nss">NSS</string>
+    <string name="profile_field_tipo_sanguineo">Tipo sanguíneo</string>
+    <string name="profile_field_estado_civil">Estado civil</string>
+    <string name="profile_field_rfc">RFC</string>
+    <string name="profile_field_curp">CURP</string>
+    <string name="profile_field_calle">Calle</string>
+    <string name="profile_field_no_exterior">No. exterior</string>
+    <string name="profile_field_no_interior">No. interior</string>
+    <string name="profile_field_codigo_postal">Código postal</string>
+    <string name="profile_field_pais">País</string>
+    <string name="profile_field_estado">Estado</string>
+    <string name="profile_field_ciudad">Ciudad</string>
+    <string name="profile_field_colonia">Colonia</string>
+    <string name="profile_field_telefono_casa">Teléfono de casa</string>
+    <string name="profile_field_telefono_oficina">Teléfono de oficina</string>
+    <string name="profile_field_extension">Extensión</string>
+    <string name="profile_field_telefono_celular">Teléfono móvil</string>
+    <string name="profile_field_correo">Correo electrónico</string>
+    <string name="profile_field_contacto_emergencia">Contacto de emergencia</string>
+    <string name="profile_field_telefono_contacto">Teléfono de contacto</string>
+    <string name="profile_field_relacion">Relación</string>
+    <string name="profile_field_puesto">Puesto</string>
+    <string name="profile_field_departamento">Departamento</string>
+    <string name="profile_field_fecha_ingreso">Fecha de ingreso</string>
+    <string name="profile_field_turno">Turno</string>
+    <string name="profile_no_changes_error">No detectamos cambios para enviar.</string>
+    <string name="profile_not_loaded_error">Espera a que se cargue tu perfil.</string>
+    <string name="profile_changes_confirm_title">Confirmar solicitud</string>
+    <string name="profile_changes_summary_intro">Revisa los cambios que deseas solicitar. No se aplicarán de forma automática; Recursos Humanos debe autorizarlos.</string>
+    <string name="profile_changes_summary_title">Cambios detectados:</string>
+    <string name="profile_changes_confirm_question">¿Deseas enviar esta solicitud?</string>
+    <string name="profile_changes_confirm_send">Enviar solicitud</string>
+    <string name="profile_changes_sent_title">Solicitud enviada</string>
+    <string name="profile_changes_sent_success">Tu solicitud fue enviada, no se considera como autorizada. puedes ver el estado de tu solicitud en la sección de permisos.</string>
+    <string name="profile_changes_sent_error">No fue posible enviar la solicitud de cambios.</string>
+
+    
     //MAIN MENU
     <string name="main_menu_payrolls">Mis nominas</string>
     <string name="main_menu_leave_of_absence">Mis permisos</string>

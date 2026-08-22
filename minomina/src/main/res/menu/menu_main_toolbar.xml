@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/actionNotifications"
+        android:icon="@drawable/ic_notifications_white"
+        android:title="@string/menu_notifications_lbl"
+        app:actionLayout="@layout/action_notifications_badge"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionLogout"
+        android:icon="@drawable/ic_logout_white"
+        android:title="@string/menu_logout_lbl"
+        app:showAsAction="always" />
+
+</menu>

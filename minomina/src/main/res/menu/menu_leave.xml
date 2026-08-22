@@ -1,19 +1,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!--<item
-        android:id="@+id/actionNotifications"
-        android:title="@string/menu_notifications_lbl"
-        android:icon="@drawable/ic_password_black"
-        app:showAsAction="never"
-        />-->
-
     <item
         android:id="@+id/actionLogout"
+        android:icon="@drawable/ic_logout_white"
         android:title="@string/menu_logout_lbl"
-        android:icon="@drawable/ic_logout_black"
-        app:showAsAction="never"
-        />
-
+        app:showAsAction="always" />
 
 </menu>
